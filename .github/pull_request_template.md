@@ -1,4 +1,5 @@
 <!-- 제목은 [태그] 제목으로 작성합니다. 예시 [Feat] UserController 구현 -->
+<!-- develop → main 릴리스 PR은 [Release] 제목을 사용하고 포함 PR과 검증 결과를 적습니다. 예시 [Release] 초기 개발 환경 반영 -->
 <!-- 작업 PR은 base를 develop로 선택합니다. develop → main 배포 PR은 통합 테스트 결과를 남깁니다. -->
 
 ## 관련 이슈 🛠
