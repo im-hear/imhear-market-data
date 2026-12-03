@@ -139,3 +139,15 @@ KIS의 식별자 유일성 보증이 없으므로 실제 원천 샘플·누적�
 `ruff check`, `ruff format --check`, `uv sync --frozen`, `uv build` 통과.
 Docker 이미지 빌드와 컨테이너의 `market-process --help` 실행 통과.
 원격 CI·실제 장중 #19 흐름·BE 통합은 미실행이다.
+
+## #19 추가 연결 검증 (2026-12-04 00:49 KST)
+
+기존 가공 함수 직접 호출 검증 외에 합성 이벤트를 실제 Kafka에 발행하고
+가공 Worker, DB/캐시, Outbox, 파생 topic 수신과 조회 CLI를 연결해 확인했다.
+입력4건/고유처리3건/중복1건, 분봉2개, 변경이벤트 발행3건/수신3건이었다.
+Redis 키 삭제 후 가격120으로 복구했고 quote는 sample/모의체결불가를 반환했다.
+5분봉은 거래량3·관측분2·coverage=unknown으로 반환됐다.
+실제 KIS 호출·BE 통합·부하 개선 실험은 포함하지 않았다.
+
+실행 산출물: [검증 JSON](evidence/issue-19-local-2026-12-04.json).
+#19 미완료 기능과 다음 성능/장애 이슈는 [PR 전달 사항](issue-19-pr-notes.md)에서 분리했다.
