@@ -54,6 +54,8 @@ CI는 정적 검사·기동 검사·패키징·이미지 빌드를 수행합니�
 
 ## 협업
 
+[Discord·Mattermost 개발 알림](docs/notifications.md)에서 알림 범위·Secrets 등록·활성화 순서를 확인합니다.
+
 - [에이전트 작업 지침](AGENTS.md)
 - [공통 개발 규칙](docs/engineering/team-rules.md)
 - [저장소별 개발 기준](docs/engineering/development.md)
