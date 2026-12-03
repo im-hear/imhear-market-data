@@ -149,3 +149,14 @@ Consumer의 parseMs, dbMs, receivedToStoredMs, offsetCommitMs, duplicates를 출
 
 공식 예제는 변경될 수 있다. 문서 검색 성공은 실제 API 연동 검증을 대신하지 않는다.
 공식 예제의 WebSocket ws 전송 제약도 남아 있으며 TLS 연결로 검증했다고 주장하지 않는다.
+
+### 로컬 검증 결과 (2026-12-03)
+
+- KIS Code Assistant: initialize / 도구 9개 / 문서 검색 통과.
+- Python 3.13: 통합 모드 pytest 23 passed, skipped 0.
+- MySQL 8.4 / Kafka 3.9.1: 중복·충돌·역순 저장, DB 커밋 후 offset 미확정 재시작 확인.
+- Ruff check / format 통과, wheel·sdist 빌드 통과.
+- Docker 이미지 `imhear-market-data:issue18-local` 빌드와 컨테이너 CLI 도움말 실행 통과.
+- 독립 리뷰 후 저장 지연/offset 지연 분리와 승인키 응답 크기 제한 회귀 테스트 통과.
+- 기존 FastAPI TestClient의 Starlette/httpx deprecation warning 1건 존재. 테스트 실패는 아니다.
+- 실제 KIS 키를 사용하는 장중·REST 호출과 원격 CI는 이번 검증에 포함하지 않았다.
