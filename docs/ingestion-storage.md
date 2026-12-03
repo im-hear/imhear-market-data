@@ -133,8 +133,10 @@ Consumer의 parseMs, dbMs, receivedToStoredMs, offsetCommitMs, duplicates를 출
 저장 완료 시각과 offset 확정 시간을 분리해 DB 병목에 Kafka 대기시간이 섞이지 않게 한다. 부하 실험 전 기준 측정에 활용한다.
 현재는 처리량 개선이나 운영 p95를 주장할 측정이 없으며, 프로세스 강제 종료 실험은 후속 검증 이슈다.
 
-미검증: 실제 KIS 장중 구독/체결/REST 응답, 계정별 한도, 장기간 운영, 여러 Consumer rebalance,
-원천 식별자의 재접속 전후 유일성. 장중에 환경·종목·수신 건수·원천 시각·DB 건수·공백을 확인해야 #18이 완료된다.
+현재 미검증: 실제 KIS 장중 체결 → Kafka → MySQL 전 구간, 계정별 구독/호출 제한,
+종목기본정보 REST(실전 전용), 수시간 이상 운영, 원천 식별자의 재접속 전후 유일성.
+과거 일봉 REST·WebSocket 인증/구독·heartbeat 및 로컬 2인 Consumer 기본 rebalance는 아래 추가 검증에서 확인했다.
+장중에 환경·종목·수신 건수·원천 시각·DB 건수·공백을 확인해야 #18이 완료된다.
 키가 들어 있는 로컬 .env는 수정하거나 커밋하지 않는다.
 
 ## 공식 근거
@@ -160,3 +162,25 @@ Consumer의 parseMs, dbMs, receivedToStoredMs, offsetCommitMs, duplicates를 출
 - 독립 리뷰 후 저장 지연/offset 지연 분리와 승인키 응답 크기 제한 회귀 테스트 통과.
 - 기존 FastAPI TestClient의 Starlette/httpx deprecation warning 1건 존재. 테스트 실패는 아니다.
 - 실제 KIS 키를 사용하는 장중·REST 호출과 원격 CI는 이번 검증에 포함하지 않았다.
+
+
+### 추가 검증 (2026-12-03 22시대 KST)
+
+사용자가 실제 계정 조회 및 가능한 미완료 검증을 요청한 뒤 수행했다.
+
+| 대상 | 조건 | 결과와 한계 |
+| --- | --- | --- |
+| 실제 과거 일봉 REST | paper, 005930, 2026-12-01~02 | 성공, 2행 반환. 날짜 20261201/20261202 확인 |
+| 실제 WebSocket | 승인키 발급, H0STCNT0/005930 구독, 35초 관찰 | 승인 성공, heartbeat 3회 응답, 체결 0건 |
+| 실제 구현 수집기 실행 | collect 함수, paper/005930, 45초 제한 | subscription_ack count=1, 세션 캡처 1건, 체결 0건. 제한 시간에 종료 |
+| 로컬 연속 저장 | 별도 replay namespace, 3종목, 초당 10건, 120.01초 | 전송 1200건 = 저장 1200행 = 거래량 합 1200 |
+| Consumer 재할당 | 동일 group에 A 시작, 30초에 B 추가, 80초에 B 종료 | A [0,1,2] → [2] → [0,1,2], B [0,1] 확인 |
+
+- 검증 원문·요약: 로컬 `var/verification-20261203/` (Git 제외, 키·토큰 저장하지 않음).
+- 실제 REST 결과: `daily.json`. 원천 체결 테이블에 일봉을 넣지 않았다.
+- 합성 데이터셋: `replay-observe-d7c331f75305`. Workbench에서 조회할 수 있다.
+- 종료한 Consumer B는 subprocess terminate로 종료했다. 테스트 프로세스는 모두 정리했다.
+- 2분 검증은 장기간 운영·성능 상한·무손실 보증이 아니다. 장외 체결 0건을 장중 검증 완료로 표시하지 않는다.
+- 실제 계정의 호출/구독 상한에 도달시키는 부하 요청은 수행하지 않았다.
+
+[개선 후보와 기록 양식](pipeline-improvement-log.md) · [MySQL Workbench 조회 안내](mysql-workbench.md)
