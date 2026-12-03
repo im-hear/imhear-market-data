@@ -97,3 +97,64 @@ def test_alert_stage_upgrade_late_suppression_and_outbox_retry():
         assert len(sent) == 1
     finally:
         db.close()
+
+
+def test_concurrent_duplicate_and_distinct_events():
+    from concurrent.futures import ThreadPoolExecutor
+
+    from imhear_market_data.processing import initialize, process_tick, read_bars
+
+    db = connect()
+    initialize(db)
+    dataset = "replay-" + uuid.uuid4().hex
+    ticks = [make_tick(dataset, i, str(100 + i), i + 1) for i in range(6)]
+
+    def apply(tick):
+        connection = connect()
+        try:
+            return process_tick(connection, tick)
+        finally:
+            connection.close()
+
+    try:
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            assert sum(pool.map(apply, ticks + ticks)) == 6
+        bars = read_bars(
+            db, dataset, "005930", ticks[0].event_time, ticks[0].event_time + timedelta(minutes=1)
+        )
+        assert (bars[0]["volume"], bars[0]["open"], bars[0]["close"]) == (6, "100", "105")
+    finally:
+        db.close()
+
+
+def test_rolling_window_cooldown_and_direction():
+    import json
+
+    from imhear_market_data.alerts import Policy
+    from imhear_market_data.processing import initialize, process_tick
+
+    db = connect()
+    initialize(db)
+    dataset = "replay-" + uuid.uuid4().hex
+    try:
+        for index, (second, price) in enumerate(
+            [(0, "100"), (300, "102"), (301, "103"), (302, "98")]
+        ):
+            tick = make_tick(dataset, second, price, index + 1)
+            process_tick(db, tick, Policy(), now=tick.event_time)
+        with db.cursor() as c:
+            c.execute(
+                "SELECT payload FROM processing_outbox WHERE dataset=%s ORDER BY id", (dataset,)
+            )
+            alerts = [
+                json.loads(r["payload"])["data"]
+                for r in c.fetchall()
+                if json.loads(r["payload"])["type"] == "price.alert"
+            ]
+        db.commit()
+        assert [(a["rule"], a["direction"]) for a in alerts] == [
+            ("rolling5m", "up"),
+            ("rolling5m", "down"),
+        ]
+    finally:
+        db.close()
