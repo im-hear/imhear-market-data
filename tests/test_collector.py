@@ -1,0 +1,76 @@
+import asyncio
+import io
+import json
+
+import pytest
+from test_ticks import frame
+
+from imhear_market_data import collector
+
+
+class Socket:
+    def __init__(self, messages):
+        self.messages = iter(messages)
+        self.pongs = 0
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *args):
+        return False
+
+    async def send(self, message):
+        pass
+
+    async def recv(self):
+        await asyncio.sleep(0.001)
+        return next(self.messages, '{"header":{"tr_id":"PINGPONG"}}')
+
+    async def pong(self, message):
+        self.pongs += 1
+
+
+def setup(monkeypatch, messages):
+    async def approve(environment):
+        return "test-placeholder"
+
+    socket = Socket(messages)
+    monkeypatch.setattr(collector, "approval", approve)
+    monkeypatch.setattr(collector, "connect", lambda *args, **kwargs: socket)
+    return socket
+
+
+def test_partial_subscription_times_out_despite_heartbeats(monkeypatch):
+    socket = setup(
+        monkeypatch, [json.dumps({"header": {"tr_key": "005930"}, "body": {"rt_cd": "0"}})]
+    )
+    with pytest.raises(RuntimeError, match="reconnect"):
+        asyncio.run(
+            collector.collect(
+                "paper",
+                ["005930", "000660"],
+                None,
+                io.StringIO(),
+                max_reconnects=1,
+                subscription_timeout=0.02,
+            )
+        )
+    assert socket.pongs > 0
+
+
+def test_capture_excludes_control_and_publishes_ticks(monkeypatch):
+    setup(
+        monkeypatch, [json.dumps({"header": {"tr_key": "005930"}, "body": {"rt_cd": "0"}}), frame()]
+    )
+
+    class Sink:
+        messages = []
+
+        def send_many(self, messages):
+            self.messages.extend(messages)
+
+    sink, capture = Sink(), io.StringIO()
+    asyncio.run(collector.collect("paper", ["005930"], sink, capture, max_trades=1))
+    assert len(sink.messages) == 1
+    assert "test-placeholder" not in capture.getvalue()
+    assert json.loads(capture.getvalue())["frame"].startswith("0|H0STCNT0")
