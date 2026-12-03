@@ -98,6 +98,8 @@ def consume_one(client, connection, dataset, wait=1.0) -> dict:
     started = time.perf_counter()
     inserted = store_tick(connection, trade)
     db_ms = (time.perf_counter() - started) * 1000
+    stored_at = time.time()
+    offset_started = time.perf_counter()
     # A commit failure is fatal to this consumer. Restart from the broker offset;
     # MySQL uniqueness makes any already persisted message safe to receive again.
     client.commit(message=message, asynchronous=False)
@@ -107,5 +109,6 @@ def consume_one(client, connection, dataset, wait=1.0) -> dict:
         "duplicates": 1 - inserted,
         "parseMs": parse_ms,
         "dbMs": db_ms,
-        "receivedToStoredMs": max(0, time.time() * 1000 - trade.received_at.timestamp() * 1000),
+        "receivedToStoredMs": max(0, stored_at * 1000 - trade.received_at.timestamp() * 1000),
+        "offsetCommitMs": (time.perf_counter() - offset_started) * 1000,
     }

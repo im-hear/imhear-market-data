@@ -90,3 +90,19 @@ def test_gap_journal_survives_exhausted_reconnect(monkeypatch):
     assert records[-1]["kind"] == "connectionGap"
     assert records[-1]["recovery"] == "unverified"
     assert records[-1]["symbols"] == ["005930"]
+
+
+def test_approval_rejects_oversized_body(monkeypatch):
+    import httpx
+
+    monkeypatch.setenv("KIS_APP_KEY", "placeholder")
+    monkeypatch.setenv("KIS_APP_SECRET", "placeholder")
+    original = httpx.AsyncClient
+    transport = httpx.MockTransport(
+        lambda request: httpx.Response(200, json={"approval_key": "x" * (1024 * 1024)})
+    )
+    monkeypatch.setattr(
+        collector.httpx, "AsyncClient", lambda **kwargs: original(transport=transport, **kwargs)
+    )
+    with pytest.raises(ValueError, match="exceeds"):
+        asyncio.run(collector.approval("paper"))

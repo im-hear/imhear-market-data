@@ -11,6 +11,7 @@ import httpx
 from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed
 
+from imhear_market_data.rest import bounded_json
 from imhear_market_data.settings import ENDPOINTS
 from imhear_market_data.ticks import parse_frame
 
@@ -22,7 +23,9 @@ async def approval(environment: str) -> str:
     if not key or not secret:
         raise ValueError("Set KIS_APP_KEY and KIS_APP_SECRET in the local environment")
     async with httpx.AsyncClient(timeout=15, follow_redirects=False) as client:
-        response = await client.post(
+        response = await bounded_json(
+            client,
+            "POST",
             ENDPOINTS[environment][0] + "/oauth2/Approval",
             json={
                 "grant_type": "client_credentials",
@@ -30,9 +33,7 @@ async def approval(environment: str) -> str:
                 "secretkey": secret,
             },
         )
-    if response.status_code != 200:
-        raise RuntimeError(f"KIS approval failed with HTTP {response.status_code}")
-    token = response.json().get("approval_key")
+    token = response.get("approval_key")
     if not isinstance(token, str) or not token:
         raise RuntimeError("KIS approval response missing key")
     return token

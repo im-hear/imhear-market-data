@@ -129,7 +129,8 @@ uv build
 
 단위 테스트와 실제 로컬 Kafka/MySQL 테스트를 구분한다. 통합 테스트는 고유 replay namespace를 사용하며
 테스트 topic/행은 삭제하지 않고 남긴다. 무작위 데이터셋으로 기존 시세와 섞이지 않게 한다.
-Consumer의 parseMs, dbMs, receivedToStoredMs, duplicates를 출력한다. 부하 실험 전 기준 측정에 활용한다.
+Consumer의 parseMs, dbMs, receivedToStoredMs, offsetCommitMs, duplicates를 출력한다.
+저장 완료 시각과 offset 확정 시간을 분리해 DB 병목에 Kafka 대기시간이 섞이지 않게 한다. 부하 실험 전 기준 측정에 활용한다.
 현재는 처리량 개선이나 운영 p95를 주장할 측정이 없으며, 프로세스 강제 종료 실험은 후속 검증 이슈다.
 
 미검증: 실제 KIS 장중 구독/체결/REST 응답, 계정별 한도, 장기간 운영, 여러 Consumer rebalance,
