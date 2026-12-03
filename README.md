@@ -46,6 +46,11 @@ docker compose down
 호스트 포트는 8001이며 컨테이너는 일반 사용자로 실행합니다.
 CI는 정적 검사·기동 검사·패키징·이미지 빌드를 수행합니다. 운영 배포는 구성하지 않습니다.
 
+## KIS API 개발 도구
+
+공식 API와 예제 코드를 검색하는 [KIS Code Assistant MCP 설치·설정](docs/kis-code-assistant.md)을 제공합니다.
+개발 도구만 연결하며 실제 시세·계좌·주문 호출은 추가하지 않습니다.
+
 ## 협업
 
 [개발 지침](AGENTS.md)을 따릅니다. 초기 설정 작업은 [#1](https://github.com/im-hear/imhear-market-data/issues/1)에서 관리합니다.

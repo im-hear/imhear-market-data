@@ -1,0 +1,9 @@
+{
+  "name": "imhear-kis-code-assistant-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Development-only KIS API documentation search MCP",
+  "dependencies": {
+    "@koreainvestment/kis-code-assistant-mcp": "0.1.1"
+  }
+}
