@@ -12,6 +12,7 @@ dependencies = [
     "pymysql[rsa]>=1.1,<2",
     "python-dotenv>=1,<2",
     "pydantic>=2.10,<3",
+    "redis>=8.2,<9",
 ]
 
 [project.scripts]

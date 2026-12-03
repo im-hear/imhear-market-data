@@ -1,5 +1,17 @@
 name: imhear-data-v1
 services:
+  redis:
+    image: redis:7.2-alpine
+    ports:
+      - "127.0.0.1:16379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
   mysql:
     image: mysql:8.4
     environment:
@@ -37,5 +49,6 @@ services:
     volumes:
       - kafka_data:/var/lib/kafka/data
 volumes:
+  redis_data:
   mysql_data:
   kafka_data:
