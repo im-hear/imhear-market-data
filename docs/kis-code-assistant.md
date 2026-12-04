@@ -9,7 +9,20 @@ Trading MCP는 설치하지 않으며 KIS 앱키·시크릿·계좌번호를 이
 Node.js 18 이상, Python 3.12 이상, uv, Codex CLI가 필요합니다.
 앱의 Python 3.13 환경과 MCP의 Python 환경은 별도로 관리합니다.
 
-저장소 루트에서 PowerShell로 실행합니다.
+저장소 루트에서 운영체제에 맞는 명령을 실행합니다.
+
+### macOS / Linux
+
+```bash
+bash scripts/setup-kis-code-assistant.sh
+# uv가 PATH에 없으면 실행 파일의 절대 경로를 지정합니다.
+UV_PATH="$HOME/.local/bin/uv" bash scripts/setup-kis-code-assistant.sh
+```
+
+스크립트는 PATH와 `~/.local/bin/uv`에서 uv를 찾습니다.
+Python은 공식 MCP 패키지의 잠금 파일을 기준으로 uv가 준비합니다.
+
+### Windows
 
 ```powershell
 ./scripts/setup-kis-code-assistant.ps1
@@ -27,6 +40,18 @@ Node.js 18 이상, Python 3.12 이상, uv, Codex CLI가 필요합니다.
 
 ## 확인
 
+macOS / Linux:
+
+```bash
+codex mcp get kis-code-assistant
+tools/kis-code-assistant/node_modules/@koreainvestment/kis-code-assistant-mcp/.venv/bin/python \
+  scripts/check-kis-code-assistant.py --uv-path "$HOME/.local/bin/uv"
+```
+
+`--uv-path`에는 설치 시 사용한 uv 실행 파일의 절대 경로를 지정합니다.
+
+Windows:
+
 ```powershell
 codex mcp get kis-code-assistant
 $mcpPython = './tools/kis-code-assistant/node_modules/@koreainvestment/kis-code-assistant-mcp/.venv/Scripts/python.exe'
@@ -38,6 +63,14 @@ $mcpPython = './tools/kis-code-assistant/node_modules/@koreainvestment/kis-code-
 검색 결과가 있다고 실제 API 권한·데이터 정확성·제품 연동이 검증된 것은 아닙니다.
 
 연결을 해제하려면 `codex mcp remove kis-code-assistant`를 실행합니다.
+
+## IDE 선택
+
+DATA의 Python 개발은 VS Code에서 진행할 수 있습니다. Microsoft Python 확장을 설치하고
+`uv sync --frozen` 실행 후 `Python: Select Interpreter`에서 `.venv/bin/python`을 선택합니다.
+MCP는 위 스크립트로 Codex 사용자 설정에 등록됩니다. VS Code 내장 채팅의 MCP 설정과는
+독립적이며, Codex에서 API 문서를 검색하고 VS Code에서 코드를 실행·디버깅할 수 있습니다.
+IntelliJ IDEA를 사용할 경우 Python 플러그인과 프로젝트 Python SDK를 별도로 설정합니다.
 
 ## 작업과 검증
 
@@ -53,6 +86,17 @@ $mcpPython = './tools/kis-code-assistant/node_modules/@koreainvestment/kis-code-
 - stdio 초기화·9개 도구 목록·현재가 API 문서 검색 통과. 실제 시세·계좌·주문 호출 없음
 - Ruff 정적 검사·서식 검사, 기존 앱 기동 테스트 1개 통과
 - Codex 재실행 후 현재 채팅에 도구가 노출되고, MCP로 현재가 API 문서 검색 결과 2건을 받는 것까지 확인
+
+### macOS 검증 기록
+
+2026-12-03, 이슈 [#13](https://github.com/im-hear/imhear-market-data/issues/13):
+
+- macOS ARM64에서 셸 설치 스크립트 실행 및 Codex 사용자 설정 등록 완료
+- uv 0.13.10, 공식 MCP 패키지 0.1.1과 패키지의 Python 잠금 파일 사용
+- stdio 초기화, 도구 9개 조회, `inquire_price` 문서 검색 통과
+- 프로젝트 Python 3.13 환경 설치, Ruff 검사·서식, pytest 1개, wheel/sdist 빌드 통과
+- pytest에서 기존 Starlette TestClient의 httpx 사용 관련 폐기 예정 경고 1개 발생
+- 현재 Codex 대화의 도구 목록 갱신은 재실행 후 별도 확인 필요
 
 ## 공식 자료
 
