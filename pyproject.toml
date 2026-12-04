@@ -12,10 +12,12 @@ dependencies = [
     "pymysql[rsa]>=1.1,<2",
     "python-dotenv>=1,<2",
     "pydantic>=2.10,<3",
+    "redis>=8.2,<9",
 ]
 
 [project.scripts]
 market-data = "imhear_market_data.cli:main"
+market-process = "imhear_market_data.processing_cli:main"
 
 [dependency-groups]
 dev = ["httpx>=0.28,<1", "pytest>=8,<10", "ruff>=0.11,<1"]

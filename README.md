@@ -67,3 +67,8 @@ CI는 정적 검사·기동 검사·패키징·이미지 빌드를 수행합니�
 
 2026-12-01 로컬 검증: Ruff 정적 검사·서식, pytest 1개, wheel/sdist 패키징, Docker 이미지 빌드와 OpenAPI HTTP 200 통과.
 GitHub Actions는 설정만 추가했으며 원격 실행 결과는 아직 없습니다.
+
+## 시장 데이터 가공 (#19)
+
+[가공 실행·소비 계약](docs/market-data-processing.md)과
+[임시 정책 및 PR 전달 사항](docs/issue-19-pr-notes.md)을 참고한다.

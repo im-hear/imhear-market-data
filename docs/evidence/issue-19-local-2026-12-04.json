@@ -1,0 +1,81 @@
+{
+  "dataset": "replay-verify19-6c933af850ac4cb1809be46dca0b5660",
+  "verifiedAt": "2026-12-03T15:49:40.403689+00:00",
+  "inputMessages": 4,
+  "processed": 3,
+  "duplicates": 1,
+  "bars": [
+    {
+      "low": "90",
+      "high": "110",
+      "open": "90",
+      "close": "110",
+      "start": "2026-12-03T00:00:00+00:00",
+      "source": "kis-ticks",
+      "status": "provisional",
+      "volume": 2,
+      "version": 2,
+      "coverage": "unknown",
+      "lastOrder": "202612030000590000000000000000000002",
+      "firstOrder": "202612030000000000000000000000000001",
+      "intervalSeconds": 60
+    },
+    {
+      "low": "120",
+      "high": "120",
+      "open": "120",
+      "close": "120",
+      "start": "2026-12-03T00:01:00+00:00",
+      "source": "kis-ticks",
+      "status": "provisional",
+      "volume": 1,
+      "version": 1,
+      "coverage": "unknown",
+      "lastOrder": "202612030001000000000000000000000003",
+      "firstOrder": "202612030001000000000000000000000003",
+      "intervalSeconds": 60
+    }
+  ],
+  "published": 3,
+  "kafkaReceived": 3,
+  "cacheRecovered": true,
+  "cliResults": [
+    {
+      "schemaVersion": 1,
+      "dataset": "replay-verify19-6c933af850ac4cb1809be46dca0b5660",
+      "symbol": "005930",
+      "price": "120",
+      "currency": "KRW",
+      "asOf": "2026-12-03T00:01:00+00:00",
+      "receivedAt": "2026-12-03T15:49:31.208208+00:00",
+      "eventId": "f60c8b37a86cd61605c596fb6513fc908ebf3c7ce3a9a8f7cb9388a91fafa7ed",
+      "status": "sample",
+      "coverage": "unknown",
+      "eligibleForSimulation": false,
+      "policyVersion": "provisional-v1",
+      "maxAgeSeconds": 30
+    },
+    {
+      "dataset": "replay-verify19-6c933af850ac4cb1809be46dca0b5660",
+      "symbol": "005930",
+      "source": "kis-ticks",
+      "coverage": "unknown",
+      "bars": [
+        {
+          "start": "2026-12-03T00:00:00+00:00",
+          "intervalSeconds": 300,
+          "open": "90",
+          "close": "120",
+          "high": "120",
+          "low": "90",
+          "volume": 3,
+          "revision": "807b42a5baba22614e3fb96378f11b8cfc42ba0184c34abe27b9f74893caca3c",
+          "observedMinutes": 2,
+          "source": "kis-ticks",
+          "status": "provisional",
+          "coverage": "unknown"
+        }
+      ]
+    }
+  ]
+}
