@@ -1,6 +1,7 @@
 import asyncio
 import io
 import json
+from types import SimpleNamespace
 
 import pytest
 from test_ticks import frame
@@ -44,6 +45,15 @@ def test_partial_subscription_times_out_despite_heartbeats(monkeypatch):
     socket = setup(
         monkeypatch, [json.dumps({"header": {"tr_key": "005930"}, "body": {"rt_cd": "0"}})]
     )
+    # Windows 이벤트 루프의 타이머 해상도와 구독 제한 시간 검증을 분리한다.
+    elapsed = [0.0]
+    monkeypatch.setattr(collector, "time", SimpleNamespace(monotonic=lambda: elapsed[0]))
+
+    async def receive():
+        elapsed[0] += 0.25
+        return next(socket.messages, '{"header":{"tr_id":"PINGPONG"}}')
+
+    monkeypatch.setattr(socket, "recv", receive)
     with pytest.raises(RuntimeError, match="reconnect"):
         asyncio.run(
             collector.collect(
@@ -52,7 +62,7 @@ def test_partial_subscription_times_out_despite_heartbeats(monkeypatch):
                 None,
                 io.StringIO(),
                 max_reconnects=1,
-                subscription_timeout=0.02,
+                subscription_timeout=1,
             )
         )
     assert socket.pongs > 0
