@@ -12,6 +12,10 @@ ImHear 시장 데이터 서비스입니다. FastAPI 시작점과 KIS 체결 수�
 `uv`가 PATH에 없으면 아래 명령의 `uv`를 `python -m uv`로 바꿉니다.
 `.python-version`과 `uv.lock`을 함께 관리합니다.
 
+Windows에서도 `Asia/Seoul` 시세 시각을 처리할 수 있도록 `tzdata`를 런타임 의존성으로 포함합니다.
+아래 `uv sync --frozen`으로 함께 설치되며, 별도 수동 설치는 필요하지 않습니다.
+[Python 시간대 데이터 안내](https://docs.python.org/3.13/library/zoneinfo.html#data-sources)를 참고하세요.
+
 ## 설치와 실행
 
 ```powershell
