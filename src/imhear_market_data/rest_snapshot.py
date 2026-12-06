@@ -23,6 +23,14 @@ def money(value):
     return value
 
 
+def minute_query_time(now: datetime) -> str:
+    """Avoid KIS expanding a future query time with repeated current prices."""
+    if now.tzinfo is None:
+        raise ValueError("Timezone required")
+    local_time = now.astimezone(ZoneInfo("Asia/Seoul")).strftime("%H%M00")
+    return min(local_time, "153000")
+
+
 def normalize(env, symbol, price_response, minute_response, fetched_at):
     if env not in {"paper", "real"} or not re.fullmatch(r"[0-9]{6}", symbol):
         raise ValueError("Invalid market identity")
@@ -160,7 +168,7 @@ async def run(args):
                         {
                             "FID_COND_MRKT_DIV_CODE": "J",
                             "FID_INPUT_ISCD": symbol,
-                            "FID_INPUT_HOUR_1": "153000",
+                            "FID_INPUT_HOUR_1": minute_query_time(datetime.now(UTC)),
                             "FID_PW_DATA_INCU_YN": "Y",
                             "FID_ETC_CLS_CODE": "",
                         },
