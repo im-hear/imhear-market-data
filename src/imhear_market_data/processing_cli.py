@@ -16,6 +16,7 @@ from imhear_market_data.broker import Sender, consumer, ensure_topics
 from imhear_market_data.processing import initialize, publish_one, read_bars
 from imhear_market_data.processing_worker import consume_one, ensure_event_topic, event_topic
 from imhear_market_data.quote_cache import cache_client, quote_view, recover_quote
+from imhear_market_data.settings import tick_source
 from imhear_market_data.storage import connect
 
 
@@ -81,7 +82,7 @@ def run(args):
                     {
                         "dataset": args.dataset,
                         "symbol": args.symbol,
-                        "source": "kis-ticks",
+                        "source": tick_source(args.dataset),
                         "coverage": "unknown",
                         "bars": aggregate_bars(bars, args.interval_minutes),
                     }
