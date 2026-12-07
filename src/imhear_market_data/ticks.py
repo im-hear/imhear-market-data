@@ -10,12 +10,14 @@ from zoneinfo import ZoneInfo
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic.alias_generators import to_camel
 
+from imhear_market_data.settings import DATASET_PATTERN, tick_source
+
 
 class Tick(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="forbid")
 
     schema_version: Literal[1] = 1
-    dataset: str = Field(pattern=r"^(live-(paper|real)|replay-[a-z0-9_-]{1,48})$")
+    dataset: str = Field(pattern=DATASET_PATTERN)
     market: Literal["KRX"] = "KRX"
     symbol: str = Field(pattern=r"^[0-9]{6}$")
     event_time: datetime
@@ -76,6 +78,8 @@ class Tick(BaseModel):
 
 
 def parse_frame(frame: str, dataset: str, received_at: datetime) -> list[Tick]:
+    if tick_source(dataset) != "kis-ticks":
+        raise ValueError("KIS frame requires KIS dataset")
     if len(frame) > 1024 * 1024:
         raise ValueError("Frame too large")
     prefix, tr_id, count_text, payload = frame.split("|", 3)

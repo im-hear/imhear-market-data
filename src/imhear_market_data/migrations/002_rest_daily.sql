@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS market_rest_daily_bars (
+    dataset VARCHAR(64) NOT NULL,
+    symbol CHAR(6) NOT NULL,
+    business_date DATE NOT NULL,
+    adjusted BOOLEAN NOT NULL,
+    open_price DECIMAL(12,0) NOT NULL,
+    high_price DECIMAL(12,0) NOT NULL,
+    low_price DECIMAL(12,0) NOT NULL,
+    close_price DECIMAL(12,0) NOT NULL,
+    volume BIGINT NOT NULL,
+    fetched_at DATETIME(6) NOT NULL,
+    source VARCHAR(32) NOT NULL,
+    status VARCHAR(16) NOT NULL,
+    raw_payload JSON NOT NULL,
+    content_hash CHAR(64) NOT NULL,
+    PRIMARY KEY (dataset, symbol, business_date, adjusted),
+    CHECK (low_price > 0 AND high_price >= low_price),
+    CHECK (open_price BETWEEN low_price AND high_price),
+    CHECK (close_price BETWEEN low_price AND high_price),
+    CHECK (volume >= 0)
+);

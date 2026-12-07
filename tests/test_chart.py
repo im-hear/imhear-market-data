@@ -10,6 +10,7 @@ def test_sparse_minutes_keep_gap_and_revision_tracks_corrections():
         dict(
             start=f"2026-12-03T00:0{m}:00+00:00",
             intervalSeconds=60,
+            source="kis-ticks",
             open=p,
             high=p,
             low=p,
