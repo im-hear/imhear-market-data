@@ -74,6 +74,9 @@ def parser():
         "--end", type=lambda x: datetime.strptime(x, "%Y-%m-%d").date(), required=True
     )
     history.add_argument("--output", type=Path, required=True)
+    history.add_argument("--store", action="store_true", help="Also persist Kiwoom daily bars")
+    daily_import = commands.add_parser("daily-import")
+    daily_import.add_argument("--input", type=Path, required=True)
     info = commands.add_parser("stock-info")
     info.add_argument("--symbol", required=True)
     info.add_argument("--output", type=Path, required=True)
@@ -96,6 +99,12 @@ def run(args):
             ensure_topics(args.dataset)
         finally:
             db.close()
+    elif args.command == "daily-import":
+        from imhear_market_data.daily_storage import persist
+
+        if args.input.stat().st_size > 32 * 1024 * 1024:
+            raise ValueError("Daily snapshot exceeds size limit")
+        print(json.dumps(persist(json.loads(args.input.read_text()))))
     elif args.command == "consume":
         if args.max_events < 0 or args.max_seconds < 0:
             raise ValueError("Limits must be nonnegative")
@@ -152,6 +161,9 @@ def run(args):
             if args.command == "stock-list" and name != "kiwoom":
                 raise ValueError("stock-list requires MARKET_PROVIDER=kiwoom")
 
+            if args.command == "daily" and args.store and name != "kiwoom":
+                raise ValueError("daily --store requires MARKET_PROVIDER=kiwoom")
+
             async def query():
                 async with httpx.AsyncClient() as client:
                     api = KiwoomRest(env, client) if name == "kiwoom" else KisRest(env, client)
@@ -165,6 +177,10 @@ def run(args):
             with args.output.open("x") as output:
                 data = asyncio.run(query())
                 output.write(json.dumps(data, ensure_ascii=False) + "\n")
+            if args.command == "daily" and args.store:
+                from imhear_market_data.daily_storage import persist
+
+                print(json.dumps(persist(data)))
 
 
 def main():

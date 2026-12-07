@@ -101,8 +101,6 @@ def normalize(env, symbol, price_response, minute_response, fetched_at):
 
 
 def initialize(db):
-    sql = (Path(__file__).parent / "migrations/001_rest_snapshot.sql").read_text(encoding="utf-8")
-    checksum = hashlib.sha256(sql.encode()).hexdigest()
     with db.cursor() as c:
         c.execute("SELECT GET_LOCK('rest_snapshot_migration',10) AS acquired")
         if c.fetchone()["acquired"] != 1:
@@ -112,15 +110,22 @@ def initialize(db):
                 "CREATE TABLE IF NOT EXISTS rest_snapshot_migrations "
                 "(version INT PRIMARY KEY, checksum CHAR(64) NOT NULL)"
             )
-            c.execute("SELECT checksum FROM rest_snapshot_migrations WHERE version=1")
-            row = c.fetchone()
-            if row and row["checksum"] != checksum:
-                raise ValueError("Applied REST migration changed")
-            if not row:
-                for statement in sql.split(";"):
-                    if statement.strip():
-                        c.execute(statement)
-                c.execute("INSERT INTO rest_snapshot_migrations VALUES (1,%s)", (checksum,))
+            for version, filename in [(1, "001_rest_snapshot.sql"), (2, "002_rest_daily.sql")]:
+                sql = (Path(__file__).parent / "migrations" / filename).read_text(encoding="utf-8")
+                checksum = hashlib.sha256(sql.encode()).hexdigest()
+                c.execute(
+                    "SELECT checksum FROM rest_snapshot_migrations WHERE version=%s", (version,)
+                )
+                row = c.fetchone()
+                if row and row["checksum"] != checksum:
+                    raise ValueError("Applied REST migration changed")
+                if not row:
+                    for statement in sql.split(";"):
+                        if statement.strip():
+                            c.execute(statement)
+                    c.execute(
+                        "INSERT INTO rest_snapshot_migrations VALUES (%s,%s)", (version, checksum)
+                    )
             db.commit()
         finally:
             c.execute("SELECT RELEASE_LOCK('rest_snapshot_migration')")

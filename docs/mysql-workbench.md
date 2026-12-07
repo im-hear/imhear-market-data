@@ -63,7 +63,7 @@ ORDER BY stored_at DESC
 LIMIT 20;
 ```
 
-REST 일봉 조회는 현재 JSON 파일에 보관하므로 이 테이블에 표시되지 않는다.
+REST 일봉은 별도 `market_rest_daily_bars` 테이블에 저장한다. [일봉 저장·조회](daily-storage.md)를 참고한다.
 SCHEMAS 목록이 비어 있으면 새로고침하고 market_data → Tables → ingestion_ticks를 확인한다.
 기존 실험의 다른 테이블이 있어도 #18의 원천 테이블은 ingestion_ticks이다.
 
@@ -100,7 +100,7 @@ WHERE dataset = 'live-kiwoom-paper'
 ORDER BY minute DESC LIMIT 20;
 ```
 
-일봉은 `market-data daily`의 `--output` 파일을 VS Code에서 연다. DB에는 자동 저장하지 않는다.
+일봉은 `market-data daily --store`로 JSON과 DB에 저장한다. 기존 파일은 `daily-import --input`으로 적재한다.
 Postman은 키움 외부 API를 직접 점검할 때 사용할 수 있지만, DATA 파이프라인 검증에는
 위 CLI를 사용한다. 현재 DATA FastAPI에는 현재가·분봉 조회 HTTP endpoint가 없다.
 PR 캡처는 테스트 통과 출력과 위 표를 권장하며 .env·토큰·인증 헤더는 포함하지 않는다.

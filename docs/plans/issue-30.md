@@ -59,3 +59,13 @@ DB commit 뒤 offset, Redis 복구, 동일 ID 다른 내용 충돌은 기존 구
 - Ruff check/format 통과. `docker build -t imhear-market-data:issue30-local .` 성공.
 - 이전 기록의 Docker 미검증 상태는 해소됐다. 실제 키움 인증·장중 수신은 여전히 미검증.
 - 테스트는 고유 replay namespace를 사용하며 실제 키움 키를 읽거나 호출하지 않았다.
+
+## 사용자 요청 확장: 일봉 저장 (2026-12-07)
+
+- 기간별 실제 차트 요구(CHART-016)를 위해 DATA에 일봉 저장 경로를 추가한다.
+- 새 002 migration, 비수정 일봉 정규화, 원문 유지, 중복/역순/동일시각 충돌 계약 적용.
+- daily --store 및 기존 JSON daily-import 지원. 스케줄/확정봉/소비 API는 후속.
+- Notion 전체 ERD는 MVP 논리 초안(Proposed). 전체 도메인 구축은 이번 범위 밖이다.
+- 실제 MySQL에서 migration 재실행, 중복/정정/역순/배치 rollback 검증 통과.
+- 사용자 일봉 JSON의 5행을 live-kiwoom-paper에 적재. 외부 API 추가 호출 없음.
+- 최종 전체 통합 테스트 92 passed, 제외 없음. Ruff check/format 및 wheel/sdist 빌드 통과.

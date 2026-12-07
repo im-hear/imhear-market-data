@@ -73,7 +73,8 @@ uv run market-data --env-file .env republish-capture --capture /tmp/kiwoom-20261
 | Redis | imhear:quote:v1:{dataset}:{symbol} | 동일 규칙, 다른 dataset |
 | source | kis-ticks / kis-rest-price / kis-rest-minute | kiwoom-ticks / kiwoom-rest-price / kiwoom-rest-minute |
 
-기존 테이블의 PK와 이벤트 ID에 dataset이 이미 포함되어 있어 SQL 변경은 없다.
+기존 테이블의 PK와 이벤트 ID는 유지한다. 일봉 저장을 위해 `002_rest_daily.sql`로
+`market_rest_daily_bars`를 추가한다. REST 초기화가 체크섬을 검증하며 순서대로 적용한다.
 기존 `001_*.sql`, 기존 KIS ID·fingerprint·원문은 변경하지 않는다.
 `replay-kiwoom-*`은 키움 합성 검증 namespace로 예약한다. replay는 sample 상태를 유지한다.
 
@@ -99,8 +100,8 @@ rawFields를 KIS 위치 기반으로 해석하는 소비자는 변경해야 한�
   휴장·누락 봉을 만들지 않는다. 원본 응답 페이지는 quote payload에 보존한다.
 - REST 봉 version은 내용 해시이며 크기로 수정 순서를 판단할 수 없다.
   tick 집계 version은 기존 증가 방식이다. 두 값을 같은 방식으로 비교하지 않는다.
-- 일봉은 비수정주가 원문과 요청 범위의 rows를 JSON으로 출력한다. 실시간 분봉과 합치거나
-  DB 이력으로 자동 저장하지 않는다. 가격 필드의 원천 부호도 일봉 원문에 유지된다.
+- 일봉은 비수정주가 원문 JSON을 유지하고 `daily --store`로 정규화한 OHLCV를 DB에도 저장한다.
+  기존 JSON 전용 실행은 호환 유지한다. 자세한 저장 계약과 Workbench SQL은 [일봉 저장](daily-storage.md)을 참고한다.
 
 ## 제한과 복구
 
