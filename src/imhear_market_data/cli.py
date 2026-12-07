@@ -7,7 +7,7 @@ import logging
 import re
 import signal
 import time
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 import httpx
@@ -15,13 +15,16 @@ from dotenv import load_dotenv
 
 from imhear_market_data.broker import Sender, consume_one, consumer, ensure_topics, topic
 from imhear_market_data.collector import collect
+from imhear_market_data.kiwoom_collector import collect as collect_kiwoom
+from imhear_market_data.kiwoom_rest import KiwoomRest
+from imhear_market_data.kiwoom_ticks import parse_frame as parse_kiwoom_frame
 from imhear_market_data.rest import KisRest
-from imhear_market_data.settings import environment
+from imhear_market_data.settings import environment, live_dataset, provider
 from imhear_market_data.storage import connect, migrate
 from imhear_market_data.ticks import parse_frame
 
 
-def captured_ticks(path, expected_environment):
+def captured_ticks(path, expected_environment, expected_provider="kis"):
     with Path(path).open() as source:
         while line := source.readline(2 * 1024 * 1024):
             if len(line) >= 2 * 1024 * 1024:
@@ -31,11 +34,17 @@ def captured_ticks(path, expected_environment):
                 continue
             if item.get("kind") != "frame" or item.get("environment") != expected_environment:
                 raise ValueError("Unknown capture record or environment mismatch")
-            yield from parse_frame(
+            if item.get("provider", "kis") != expected_provider:
+                raise ValueError("Capture provider mismatch")
+            args = (
                 item["frame"],
-                f"live-{expected_environment}",
+                live_dataset(expected_provider, expected_environment),
                 datetime.fromisoformat(item["receivedAt"]),
             )
+            if expected_provider == "kiwoom":
+                yield from parse_kiwoom_frame(*args, date.fromisoformat(item["businessDate"]))
+            else:
+                yield from parse_frame(*args)
 
 
 def parser():
@@ -48,6 +57,7 @@ def parser():
     collect_parser.add_argument("--symbols", nargs="+", required=True)
     collect_parser.add_argument("--capture", type=Path, required=True)
     collect_parser.add_argument("--max-trades", type=int, default=0)
+    collect_parser.add_argument("--business-date", type=date.fromisoformat)
     worker = commands.add_parser("consume")
     worker.add_argument("--dataset", required=True)
     worker.add_argument("--group", required=True)
@@ -67,6 +77,9 @@ def parser():
     info = commands.add_parser("stock-info")
     info.add_argument("--symbol", required=True)
     info.add_argument("--output", type=Path, required=True)
+    listing = commands.add_parser("stock-list")
+    listing.add_argument("--market", choices=["0", "10"], required=True)
+    listing.add_argument("--output", type=Path, required=True)
     return result
 
 
@@ -104,6 +117,7 @@ def run(args):
             db.close()
     else:
         env = environment()
+        name = provider()
         if args.command == "collect":
             if (
                 not 1 <= len(args.symbols) <= 10
@@ -112,19 +126,37 @@ def run(args):
                 or args.max_trades < 0
             ):
                 raise ValueError("Choose 1-10 unique six-digit symbols and a nonnegative limit")
-            sender = Sender(topic(f"live-{env}"))
+            if name == "kiwoom" and args.business_date is None:
+                raise ValueError("Kiwoom collect requires --business-date")
+            sender = Sender(topic(live_dataset(name, env)))
             # Refuse overwrites. A new file per process preserves interrupted sessions.
             with args.capture.open("x") as capture:
-                asyncio.run(collect(env, args.symbols, sender, capture, args.max_trades))
+                if name == "kiwoom":
+                    asyncio.run(
+                        collect_kiwoom(
+                            env,
+                            args.symbols,
+                            sender,
+                            capture,
+                            args.business_date,
+                            max_trades=args.max_trades,
+                        )
+                    )
+                else:
+                    asyncio.run(collect(env, args.symbols, sender, capture, args.max_trades))
         elif args.command == "republish-capture":
-            sender = Sender(topic(f"live-{env}"))
-            for tick in captured_ticks(args.capture, env):
+            sender = Sender(topic(live_dataset(name, env)))
+            for tick in captured_ticks(args.capture, env, name):
                 sender.send(tick.symbol, tick.wire())
         else:
+            if args.command == "stock-list" and name != "kiwoom":
+                raise ValueError("stock-list requires MARKET_PROVIDER=kiwoom")
 
             async def query():
                 async with httpx.AsyncClient() as client:
-                    api = KisRest(env, client)
+                    api = KiwoomRest(env, client) if name == "kiwoom" else KisRest(env, client)
+                    if args.command == "stock-list":
+                        return await api.stock_list(args.market)
                     if args.command == "daily":
                         return await api.daily(args.symbol, args.start, args.end)
                     return await api.stock_info(args.symbol)

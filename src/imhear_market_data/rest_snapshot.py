@@ -1,4 +1,4 @@
-"""Read-only KIS snapshots, kept separate from WebSocket execution projections."""
+"""Read-only provider snapshots, separate from WebSocket execution projections."""
 
 import argparse
 import asyncio
@@ -12,8 +12,10 @@ from zoneinfo import ZoneInfo
 import httpx
 from dotenv import load_dotenv
 
+from imhear_market_data.kiwoom_rest import SEOUL, KiwoomRest
+from imhear_market_data.kiwoom_snapshot import normalize as normalize_kiwoom
 from imhear_market_data.rest import KisRest
-from imhear_market_data.settings import environment
+from imhear_market_data.settings import environment, provider
 from imhear_market_data.storage import connect
 
 
@@ -147,33 +149,48 @@ def store(db, quote, bars):
         raise
 
 
+async def fetch_snapshot(api, env, symbol, name):
+    if name == "kiwoom":
+        day = datetime.now(UTC).astimezone(SEOUL).date()
+        price = await api.price(symbol)
+        minutes = await api.minutes(symbol, day)
+        fetched_at = datetime.now(UTC)
+        if fetched_at.astimezone(SEOUL).date() != day:
+            raise ValueError("Snapshot crossed business date; retry in a new run")
+        return normalize_kiwoom(env, symbol, price, minutes, fetched_at)
+    if name != "kis":
+        raise ValueError("Unknown provider")
+    price = await api._query(
+        "/uapi/domestic-stock/v1/quotations/inquire-price",
+        "FHKST01010100",
+        {"FID_COND_MRKT_DIV_CODE": "J", "FID_INPUT_ISCD": symbol},
+    )
+    minutes = await api._query(
+        "/uapi/domestic-stock/v1/quotations/inquire-time-itemchartprice",
+        "FHKST03010200",
+        {
+            "FID_COND_MRKT_DIV_CODE": "J",
+            "FID_INPUT_ISCD": symbol,
+            "FID_INPUT_HOUR_1": minute_query_time(datetime.now(UTC)),
+            "FID_PW_DATA_INCU_YN": "Y",
+            "FID_ETC_CLS_CODE": "",
+        },
+    )
+    return normalize(env, symbol, price, minutes, datetime.now(UTC))
+
+
 async def run(args):
     load_dotenv(args.env_file, override=False)
     env = environment()
+    name = provider()
     db = connect()
     try:
         initialize(db)
         async with httpx.AsyncClient() as client:
-            api = KisRest(env, client)
+            api = KiwoomRest(env, client) if name == "kiwoom" else KisRest(env, client)
             while True:
                 for symbol in args.symbols:
-                    price = await api._query(
-                        "/uapi/domestic-stock/v1/quotations/inquire-price",
-                        "FHKST01010100",
-                        {"FID_COND_MRKT_DIV_CODE": "J", "FID_INPUT_ISCD": symbol},
-                    )
-                    minutes = await api._query(
-                        "/uapi/domestic-stock/v1/quotations/inquire-time-itemchartprice",
-                        "FHKST03010200",
-                        {
-                            "FID_COND_MRKT_DIV_CODE": "J",
-                            "FID_INPUT_ISCD": symbol,
-                            "FID_INPUT_HOUR_1": minute_query_time(datetime.now(UTC)),
-                            "FID_PW_DATA_INCU_YN": "Y",
-                            "FID_ETC_CLS_CODE": "",
-                        },
-                    )
-                    quote, bars = normalize(env, symbol, price, minutes, datetime.now(UTC))
+                    quote, bars = await fetch_snapshot(api, env, symbol, name)
                     store(db, quote, bars)
                     print(
                         json.dumps(
