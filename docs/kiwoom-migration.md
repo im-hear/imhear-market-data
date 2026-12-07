@@ -147,5 +147,7 @@ rawFields를 KIS 위치 기반으로 해석하는 소비자는 변경해야 한�
 
 자동 테스트는 합성 입력과 MockTransport/가짜 WebSocket 기반이며 실제 키움 수신 증거가 아니다.
 최종 실행 결과는 #30 계획 문서의 작업 기록에 남긴다.
-Docker 엔진이 없어 DB·Kafka·Redis 통합 테스트는 현재 실행하지 못했다.
+2026-12-07 Docker 실행 후 실제 MySQL·Redis·Kafka에서 전체 테스트 83개 통과, 제외 없음.
+REST 합성 응답의 MySQL 저장·재저장 멱등성·tick 테이블과의 분리도 확인했다.
+Ruff check/format 및 Docker 이미지 `imhear-market-data:issue30-local` 빌드 통과.
 실제 모의 키·허용 IP·장중 체결부터 조회까지의 연결 검증은 남아 있다.

@@ -50,3 +50,12 @@ DB commit 뒤 offset, Redis 복구, 동일 ID 다른 내용 충돌은 기존 구
 - 다음 검증: Docker 인프라 준비 후 PIPELINE_INTEGRATION=1로 테스트 실행,
   키움 모의 키와 허용 IP 설정 후 실제 REST 및 장중 WebSocket 수신 확인.
 - 다른 저장소의 후속 계획은 ../kiwoom-migration.md 참고. #30 전체 완료·이슈 종료 아님.
+
+## Docker 실행 후 추가 검증 (2026-12-07)
+
+- 사용자가 기존 imhear-data-v1을 실행한 뒤 검증했다. MySQL/Redis healthy, Kafka Up.
+- REST snapshot 실제 DB 저장·재저장·tick 분리 테스트 1개 추가.
+- `PIPELINE_INTEGRATION=1 MYSQL_PASSWORD=local-development-only .venv/bin/pytest -q`: 83 passed, 제외 없음.
+- Ruff check/format 통과. `docker build -t imhear-market-data:issue30-local .` 성공.
+- 이전 기록의 Docker 미검증 상태는 해소됐다. 실제 키움 인증·장중 수신은 여전히 미검증.
+- 테스트는 고유 replay namespace를 사용하며 실제 키움 키를 읽거나 호출하지 않았다.
