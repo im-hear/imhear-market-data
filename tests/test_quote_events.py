@@ -128,3 +128,26 @@ def test_kis_output_remains_bar_only(database):
     processing.process_tick(database, tick)
     assert events(database, tick.dataset) == []
     assert len(events(database, tick.dataset, "bar.updated")) == 1
+
+
+@integration
+def test_concurrent_duplicates_keep_quote_event_order_monotonic(database, dataset):
+    from concurrent.futures import ThreadPoolExecutor
+
+    ticks = [trade(dataset, **{"13": str(103 + index * 3)}) for index in range(6)]
+
+    def apply(tick):
+        db = connect()
+        try:
+            return processing.process_tick(db, tick)
+        finally:
+            db.close()
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        assert sum(pool.map(apply, ticks + ticks)) == 6
+    emitted = events(database, dataset)
+    orders = [event["data"]["orderKey"] for event in emitted]
+    assert orders == sorted(set(orders))
+    assert emitted[-1]["data"]["sourceEventId"] == ticks[-1].event_id
+    assert processing.latest_quote(database, dataset, "005930").event_id == ticks[-1].event_id
+    assert len(events(database, dataset, "bar.updated")) == 6

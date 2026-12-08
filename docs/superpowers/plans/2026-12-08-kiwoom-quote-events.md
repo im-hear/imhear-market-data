@@ -43,10 +43,10 @@ currency, asOf, receivedAt, source, orderKey, sample, coverage를 담는다.
 **Files:** `tests/test_quote_events.py`, `tests/test_kiwoom_pipeline.py`.
 **Interfaces:** 기존 수집기/파서 → Kafka → `consume_one` → Redis/Outbox → `publish_one`.
 
-- [ ] 합성 키움 프레임으로 실제 Kafka·MySQL·Redis 연결 검증.
-- [ ] Redis 실패 후 재처리·Kafka ack 후 재발행에서 ID와 가격 보존 확인.
-- [ ] 동시 처리 시 이벤트의 최신 순서가 전진하는지 확인.
-- [ ] 전체 통합 테스트 통과 후 `[Test] #33:` 커밋.
+- [x] 합성 키움 프레임으로 실제 Kafka·MySQL·Redis 연결 검증.
+- [x] Redis 실패 후 재처리·Kafka ack 후 재발행에서 ID와 가격 보존 확인.
+- [x] 동시 처리 시 이벤트의 최신 순서가 전진하는지 확인.
+- [x] 전체 통합 테스트 통과 후 `[Test] #33:` 커밋.
 
 ### Task 3: BE 소비 계약과 최종 확인
 
@@ -65,3 +65,6 @@ currency, asOf, receivedAt, source, orderKey, sample, coverage를 담는다.
 - 결정: 단일 인스턴스 publisher라도 재전송이 가능하므로 BE는 eventId와 orderKey를 함께 검증한다.
 
 - Task 1 완료: 새 동작 테스트 RED(4 실패) → GREEN(5 통과). 전체 인프라 테스트 97 통과.
+
+- Task 2 완료: 실제 Kafka·MySQL·Redis + 합성 공급자 소켓으로 복구/재발행 확인. 전체 99 통과.
+- 테스트 수정: Redis의 Z와 이벤트의 +00:00은 같은 UTC 시각이므로 파싱 후 비교한다.
