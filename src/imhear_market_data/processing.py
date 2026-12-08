@@ -108,7 +108,7 @@ def process_tick(db, tick: Tick, alert_policy=None, now=None):
                         {
                             "sourceEventId": tick.event_id,
                             "market": tick.market,
-                            "price": str(tick.price),
+                            "price": format(tick.price, ".0f"),
                             "currency": "KRW",
                             "asOf": tick.event_time.isoformat(),
                             "receivedAt": tick.received_at.isoformat(),

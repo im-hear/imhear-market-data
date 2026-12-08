@@ -1,9 +1,11 @@
 """Latest-quote events use real transactions; every write is isolated in replay data."""
 
+import hashlib
 import json
 import os
 import uuid
 from datetime import timedelta
+from pathlib import Path
 
 import pytest
 from test_kiwoom_ticks import DAY, NOW, frame
@@ -70,6 +72,21 @@ def test_latest_event_preserves_source_snapshot(database, dataset):
         "sample": True,
         "coverage": "unknown",
     }
+    example = json.loads(
+        (Path(__file__).parents[1] / "docs/examples/quote-updated.json").read_text()
+    )
+    assert example["data"]["sourceEventId"] == trade(example["dataset"]).event_id
+    identity = f"{example['dataset']}:005930:quote.updated:{example['data']['sourceEventId']}"
+    assert example["eventId"] == hashlib.sha256(identity.encode()).hexdigest()
+    assert (
+        event["eventId"]
+        == hashlib.sha256(f"{dataset}:005930:quote.updated:{tick.event_id}".encode()).hexdigest()
+    )
+    # Only the replay namespace and its deterministic identities vary per test run.
+    example["dataset"] = dataset
+    example["eventId"] = event["eventId"]
+    example["data"]["sourceEventId"] = tick.event_id
+    assert event == example
 
 
 @integration
@@ -151,3 +168,32 @@ def test_concurrent_duplicates_keep_quote_event_order_monotonic(database, datase
     assert emitted[-1]["data"]["sourceEventId"] == ticks[-1].event_id
     assert processing.latest_quote(database, dataset, "005930").event_id == ticks[-1].event_id
     assert len(events(database, dataset, "bar.updated")) == 6
+
+
+@integration
+def test_next_day_lower_price_and_reset_volume_still_advance_quote(database, dataset):
+    first = trade(dataset)
+    next_day = parse_frame(
+        frame(**{"10": "-69000", "13": "3"}),
+        dataset,
+        NOW + timedelta(days=1),
+        DAY + timedelta(days=1),
+    )[0]
+    processing.process_tick(database, first)
+    processing.process_tick(database, next_day)
+    emitted = events(database, dataset)
+    assert [event["data"]["price"] for event in emitted] == ["70000", "69000"]
+    assert emitted[0]["data"]["orderKey"] < emitted[1]["data"]["orderKey"]
+    assert emitted[-1]["data"]["asOf"] == "2026-12-08T00:00:01+00:00"
+
+
+@integration
+@pytest.mark.parametrize("price", ["7E+4", "70000.0"])
+def test_valid_integral_decimal_wire_price_is_emitted_as_integer_text(database, dataset, price):
+    from imhear_market_data.ticks import Tick
+
+    payload = json.loads(trade(dataset).wire())
+    payload["price"] = price
+    tick = Tick.from_wire(json.dumps(payload).encode())
+    processing.process_tick(database, tick)
+    assert events(database, dataset)[0]["data"]["price"] == "70000"
