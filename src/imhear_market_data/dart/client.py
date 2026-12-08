@@ -194,9 +194,15 @@ class DartClient:
                     raise ValueError
                 with archive.open(entries[0]) as source:
                     xml = source.read(70_000_001)
-            if len(xml) > 70_000_000 or b"<!DOCTYPE" in xml.upper() or b"<!ENTITY" in xml.upper():
+            xml_text = xml.decode("utf-8-sig")
+            if (
+                len(xml) > 70_000_000
+                or "\x00" in xml_text
+                or "<!DOCTYPE" in xml_text.upper()
+                or "<!ENTITY" in xml_text.upper()
+            ):
                 raise ValueError
-            root = ElementTree.fromstring(xml)
+            root = ElementTree.fromstring(xml_text)
             rows = []
             for item in root.findall("list"):
                 code = item.findtext("corp_code", "").strip()

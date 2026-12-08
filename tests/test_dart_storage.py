@@ -139,3 +139,22 @@ def test_schema_and_corporations_are_idempotent(db):
     assert store.corporations([company]) == 1
     store.corporations([company])
     assert len(rows(db, "dart_corporations")) == 1
+
+
+def test_pending_network_delivery_does_not_lock_new_ingestion(db):
+    store = DartStore(db)
+    store.save_page([document()])
+    other = connect()
+    try:
+        with other.cursor() as cur:
+            cur.execute("SET SESSION innodb_lock_wait_timeout=1")
+
+        class Sender:
+            def send(self, key, value):
+                fresh = document(rcept_no="20261207000002")
+                assert DartStore(other).save_page([fresh]) == 1
+
+        assert store.publish(Sender()) == 1
+        assert sum(row["published_at"] is None for row in rows(db, "dart_outbox")) == 1
+    finally:
+        other.close()

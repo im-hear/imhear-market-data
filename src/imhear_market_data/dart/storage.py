@@ -172,7 +172,7 @@ class DartStore:
             try:
                 cur.execute(
                     "SELECT id,partition_key,payload FROM dart_outbox "
-                    "WHERE published_at IS NULL ORDER BY id LIMIT %s FOR UPDATE",
+                    "WHERE published_at IS NULL ORDER BY id LIMIT %s",
                     (batch_size,),
                 )
                 rows = cur.fetchall()
@@ -182,6 +182,8 @@ class DartStore:
                         row["partition_key"],
                         payload.encode() if isinstance(payload, str) else payload,
                     )
+                # Publisher lock serializes delivery without holding source-write locks.
+                for row in rows:
                     cur.execute(
                         "UPDATE dart_outbox SET published_at=UTC_TIMESTAMP(6) WHERE id=%s",
                         (row["id"],),

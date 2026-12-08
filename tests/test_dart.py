@@ -147,7 +147,12 @@ def test_corporation_zip_maps_leading_zero_codes_and_rejects_entities():
         == "00088K"
     )
     assert Disclosure.model_validate(item(stock_code="00088K")).stock_code == "00088K"
-    for data in [zipped(xml, "../CORPCODE.xml"), zipped("<!DOCTYPE result><result/>"), b"invalid"]:
+    for data in [
+        zipped(xml, "../CORPCODE.xml"),
+        zipped("<!DOCTYPE result><result/>"),
+        zipped("<!DOCTYPE result><result/>".encode("utf-16")),
+        b"invalid",
+    ]:
         with pytest.raises(DartError, match="invalid-corporations"):
             client(lambda _, body=data: httpx.Response(200, content=body)).corporations()
 

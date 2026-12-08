@@ -68,8 +68,8 @@ def main(argv=None):
                         if exc.args[0].code() != KafkaError.TOPIC_ALREADY_EXISTS:
                             raise
             sender = Sender(TOPIC)
-        if hasattr(args, "interval") and args.interval < 1:
-            raise ValueError("Polling interval must be at least one second")
+        if hasattr(args, "interval") and not 1 <= args.interval <= 86400:
+            raise ValueError("Polling interval must be 1..86400 seconds")
         failures = 0
         while True:
             db = None
