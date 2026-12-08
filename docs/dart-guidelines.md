@@ -42,4 +42,4 @@ python tools/benchmark_document_cli.py <불변소스폴더> dart <커밋> <결�
 
 공시 #39를 먼저 리뷰하고 뉴스 #40은 브랜치를 보존한 채 임시로 닫는다. 공시 병합 후 뉴스 브랜치를 최신 develop에 맞추고 공통 파일·통합 테스트를 재검증한 뒤 다시 연다. 상대 팀원 Approve 후 Squash 병합하며 이 작업에서 develop에 직접 병합하지 않았다.
 
-[회사코드 매핑 실제 조회 캡처](assets/dart-pipeline/corporations-sqltools.png)는 사용자가 SQLTools에서 조회해 제공한 `dart_corporations` 화면이다. 공시 본문·첨부파일 저장의 증거가 아니며, 제공자가 종목코드를 주지 않은 회사는 stock_code가 NULL로 저장될 수 있다.
+[회사코드 매핑 실제 조회 캡처](assets/dart-pipeline/corporations-datagrip.png)는 사용자가 DataGrip에서 조회해 제공한 `dart_corporations` 화면이다. 공시 본문·첨부파일 저장의 증거가 아니며, 제공자가 종목코드를 주지 않은 회사는 stock_code가 NULL로 저장될 수 있다.
