@@ -152,3 +152,22 @@ def test_symbol_write_failure_rolls_back_article_and_event(db):
         NewsStore(Failing()).save_page([doc()], "005930", "삼성전자")
     assert not rows(db, "naver_news_documents")
     assert not rows(db, "naver_news_outbox")
+
+
+def test_pending_network_delivery_does_not_lock_new_ingestion(db):
+    store = NewsStore(db)
+    store.save_page([doc()], "005930", "삼성전자")
+    other = connect()
+    try:
+        with other.cursor() as cur:
+            cur.execute("SET SESSION innodb_lock_wait_timeout=1")
+
+        class Sender:
+            def send(self, symbol, data):
+                fresh = doc(originallink="https://example.test/concurrent-news")
+                assert NewsStore(other).save_page([fresh], "005930", "삼성전자")["changed"] == 1
+
+        assert store.publish(Sender()) == 1
+        assert sum(row["published_at"] is None for row in rows(db, "naver_news_outbox")) == 1
+    finally:
+        other.close()

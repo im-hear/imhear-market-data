@@ -218,7 +218,7 @@ class NewsStore:
             try:
                 cur.execute(
                     "SELECT id,partition_key,payload FROM naver_news_outbox "
-                    "WHERE published_at IS NULL ORDER BY id LIMIT %s FOR UPDATE",
+                    "WHERE published_at IS NULL ORDER BY id LIMIT %s",
                     (batch_size,),
                 )
                 rows = cur.fetchall()
@@ -227,6 +227,9 @@ class NewsStore:
                     sender.send(
                         row["partition_key"], data.encode() if isinstance(data, str) else data
                     )
+                # Named lock excludes other publishers; network delivery must not hold
+                # row/gap locks that block ingestion during a Kafka outage.
+                for row in rows:
                     cur.execute(
                         "UPDATE naver_news_outbox SET published_at=UTC_TIMESTAMP(6) WHERE id=%s",
                         (row["id"],),
