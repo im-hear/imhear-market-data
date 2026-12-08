@@ -83,7 +83,77 @@ def test_http_and_application_retries_are_bounded():
 
     assert client(handle).page(DAY, 1).total_pages == 1
     assert len(calls) == 3
+
+
+def test_mixed_transport_and_maintenance_failures_share_page_attempt_limit():
+    calls = []
+
+    def handle(request):
+        calls.append(request)
+        if len(calls) in {1, 2, 4, 5}:
+            return httpx.Response(503)
+        return httpx.Response(200, json={"status": "800"})
+
+    with pytest.raises(DartError):
+        client(handle).page(DAY, 1)
+    assert len(calls) == 3
+
+
+def test_http_quota_stops_without_retry():
+    calls = []
+
+    def handle(request):
+        calls.append(request)
+        return httpx.Response(429, headers={"Retry-After": "3600"})
+
+    with pytest.raises(DartError) as failure:
+        client(handle).page(DAY, 1)
+    assert not failure.value.retryable
+    assert len(calls) == 1
+
+
+def test_provider_retry_after_is_respected_and_long_wait_stops():
+    waits, calls = [], []
+
+    def handle(request):
+        calls.append(request)
+        return (
+            httpx.Response(503, headers={"Retry-After": "7"})
+            if len(calls) == 1
+            else httpx.Response(200, json=page_payload())
+        )
+
+    source = DartClient(
+        KEY, client=httpx.Client(transport=httpx.MockTransport(handle)), sleep=waits.append
+    )
+    assert source.page(DAY, 1).total_pages == 1
+    assert any(wait >= 7 for wait in waits)
     calls.clear()
+
+    def long_wait(request):
+        calls.append(request)
+        return httpx.Response(503, headers={"Retry-After": "3600"})
+
+    with pytest.raises(DartError) as failure:
+        client(long_wait).page(DAY, 1)
+    assert not failure.value.retryable
+    assert len(calls) == 1
+
+
+def test_transport_error_keeps_internal_cause_without_printing_request():
+    cause = httpx.ConnectError("test-private-request")
+
+    def handle(request):
+        raise cause
+
+    with pytest.raises(DartError) as failure:
+        client(handle).page(DAY, 1)
+    assert failure.value.__cause__ is cause
+    assert "test-private-request" not in str(failure.value)
+
+
+def test_application_maintenance_retries_remain_bounded():
+    calls = []
 
     def maintenance(request):
         calls.append(request)

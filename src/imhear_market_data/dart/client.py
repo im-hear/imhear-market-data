@@ -3,6 +3,7 @@
 import hashlib
 import io
 import json
+import random
 import re
 import time
 import zipfile
@@ -13,12 +14,15 @@ from xml.etree import ElementTree
 import httpx
 from pydantic import BaseModel, Field, field_validator
 
+from imhear_market_data.core.http_retry import retry_after
+
 
 class DartError(RuntimeError):
-    def __init__(self, code: str, *, retryable: bool = False):
+    def __init__(self, code: str, *, retryable: bool = False, retry_after: float = 0):
         super().__init__(f"DART request failed ({code})")
         self.code = code
         self.retryable = retryable
+        self.retry_after = retry_after
 
 
 class Disclosure(BaseModel):
@@ -98,15 +102,19 @@ class DartClient:
     def close(self):
         self._client.close()
 
-    def _get(self, endpoint: str, params: dict, *, limit: int = 2_000_000) -> bytes:
-        for attempt in range(3):
+    def _get(self, endpoint: str, params: dict, *, limit: int = 2_000_000, attempts=3) -> bytes:
+        for attempt in range(attempts):
+            cause = None
             self._sleep(self._interval)
             try:
                 with self._client.stream(
                     "GET", self.BASE + endpoint, params={**params, "crtfc_key": self._key}
                 ) as response:
-                    if response.status_code == 429 or response.status_code >= 500:
-                        raise DartError(f"http-{response.status_code}", retryable=True)
+                    if response.status_code >= 500:
+                        wait = retry_after(response.headers.get("Retry-After"))
+                        raise DartError(
+                            f"http-{response.status_code}", retryable=wait <= 30, retry_after=wait
+                        )
                     if response.status_code != 200:
                         raise DartError(f"http-{response.status_code}")
                     chunks, size = [], 0
@@ -116,13 +124,14 @@ class DartClient:
                             raise DartError("response-too-large")
                         chunks.append(chunk)
                     return b"".join(chunks)
-            except httpx.HTTPError:
+            except httpx.HTTPError as exc:
                 error = DartError("transport", retryable=True)
+                cause = exc
             except DartError as exc:
                 error = exc
-            if not error.retryable or attempt == 2:
-                raise error from None
-            self._sleep(min(2**attempt, 8))
+            if not error.retryable or attempt == attempts - 1:
+                raise error from cause
+            self._sleep(max(min(2**attempt + random.uniform(0, 1), 8), error.retry_after))
         raise AssertionError("Unreachable")
 
     def page(self, day: date, number: int, corp_code: str = "") -> Page:
@@ -142,9 +151,14 @@ class DartClient:
         # Application-level maintenance errors also use HTTP 200.
         for attempt in range(3):
             try:
-                payload = json.loads(self._get("list.json", params))
-            except (ValueError, TypeError):
-                raise DartError("invalid-json") from None
+                payload = json.loads(self._get("list.json", params, attempts=1))
+            except DartError as exc:
+                if not exc.retryable or attempt == 2:
+                    raise
+                self._sleep(max(2**attempt + random.uniform(0, 1), exc.retry_after))
+                continue
+            except (ValueError, TypeError) as exc:
+                raise DartError("invalid-json") from exc
             if not isinstance(payload, dict):
                 raise DartError("invalid-page")
             status = payload.get("status")
@@ -153,7 +167,7 @@ class DartClient:
                     raise DartError("page-disappeared", retryable=True)
                 return Page([], 0)
             if status in {"800", "900"} and attempt < 2:
-                self._sleep(2**attempt)
+                self._sleep(2**attempt + random.uniform(0, 1))
                 continue
             if status != "000":
                 safe_code = (
@@ -178,8 +192,8 @@ class DartClient:
                     raise ValueError
                 if corp_code and any(d.item.corp_code != corp_code for d in documents):
                     raise ValueError
-            except (ValueError, TypeError, KeyError):
-                raise DartError("invalid-page") from None
+            except (ValueError, TypeError, KeyError) as exc:
+                raise DartError("invalid-page") from exc
             return Page(documents, total)
         raise AssertionError("Unreachable")
 
@@ -225,5 +239,11 @@ class DartClient:
             if not rows:
                 raise ValueError
             return rows
-        except (ValueError, KeyError, zipfile.BadZipFile, ElementTree.ParseError, RuntimeError):
-            raise DartError("invalid-corporations") from None
+        except (
+            ValueError,
+            KeyError,
+            zipfile.BadZipFile,
+            ElementTree.ParseError,
+            RuntimeError,
+        ) as exc:
+            raise DartError("invalid-corporations") from exc
