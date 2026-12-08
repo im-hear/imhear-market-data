@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "eventId": "50e4da37ca6a9869ebe60365abcb67c0d13a2500aa1b25cd62c0322c204976a6",
+  "dataset": "replay-kiwoom-quote-example",
+  "symbol": "005930",
+  "type": "quote.updated",
+  "data": {
+    "sourceEventId": "40ae839bef109deb231c29f46e51991ebcd50384ac9128786a1b36d3334d7076",
+    "market": "KRX",
+    "price": "70000",
+    "currency": "KRW",
+    "asOf": "2026-12-07T00:00:01+00:00",
+    "receivedAt": "2026-12-07T00:00:02+00:00",
+    "source": "kiwoom-ticks",
+    "orderKey": "202612070000010000000000000000000103",
+    "sample": true,
+    "coverage": "unknown"
+  }
+}

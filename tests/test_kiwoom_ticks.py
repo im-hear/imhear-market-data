@@ -23,7 +23,7 @@ def frame(**values):
                         "10": "-70000",
                         "15": "-3",
                         "13": "103",
-                        "9081": "1",
+                        "9081": "KRX",
                         **values,
                     },
                 }
@@ -45,6 +45,18 @@ def test_signed_trade_and_original_identity():
     changed = parse_frame(frame(**{"10": "+70001"}), "live-kiwoom-paper", NOW, DAY)[0]
     assert changed.event_id == tick.event_id
     assert changed.fingerprint != tick.fingerprint
+
+
+def test_documented_krx_exchange_name_is_accepted():
+    tick = parse_frame(frame(**{"9081": "KRX"}), "live-kiwoom-paper", NOW, DAY)[0]
+    assert tick.market == "KRX"
+    assert tick.symbol == "005930"
+
+
+@pytest.mark.parametrize("exchange", ["NXT", "1", "2", "", None])
+def test_unsupported_exchange_values_are_rejected(exchange):
+    with pytest.raises(ValueError, match="KRX exchange"):
+        parse_frame(frame(**{"9081": exchange}), "live-kiwoom-paper", NOW, DAY)
 
 
 @pytest.mark.parametrize(

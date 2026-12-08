@@ -96,6 +96,28 @@ def process_tick(db, tick: Tick, alert_policy=None, now=None):
                     "UPDATE processing_latest SET payload=%s WHERE dataset=%s AND symbol=%s",
                     (tick.wire().decode(), tick.dataset, tick.symbol),
                 )
+                if tick_source(tick.dataset) == "kiwoom-ticks":
+                    # A new execution advances freshness even when its price is unchanged.
+                    # Keep the snapshot and its notification in the same DB transaction.
+                    enqueue(
+                        c,
+                        tick.dataset,
+                        tick.symbol,
+                        "quote.updated",
+                        tick.event_id,
+                        {
+                            "sourceEventId": tick.event_id,
+                            "market": tick.market,
+                            "price": format(tick.price, ".0f"),
+                            "currency": "KRW",
+                            "asOf": tick.event_time.isoformat(),
+                            "receivedAt": tick.received_at.isoformat(),
+                            "source": "kiwoom-ticks",
+                            "orderKey": order_key(tick),
+                            "sample": tick.dataset.startswith("replay-"),
+                            "coverage": "unknown",
+                        },
+                    )
             minute = tick.minute
             c.execute(
                 "SELECT payload FROM processing_bars WHERE dataset=%s AND symbol=%s "

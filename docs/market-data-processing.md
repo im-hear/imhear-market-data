@@ -65,6 +65,8 @@ uv run market-process --env-file .env --dataset live-paper reference \
   분봉과 일봉을 같은 간격처럼 연결하지 않는다. 과거 분봉 REST의 실전 계정 검증·자동 병합은 미완료다.
 - 출력 topic: `imhear.{dataset}.derived.v1`, key=종목 코드. `bar.updated`, `price.alert` 공통 envelope는
   schemaVersion/eventId/dataset/symbol/type/data. schemaVersion=1 이외는 소비자가 거부·격리한다.
+- 키움 데이터셋은 최신 체결이 전진할 때 `quote.updated`도 같은 Outbox/토픽에 기록한다.
+  기존 KIS 출력은 유지한다. [최신가 이벤트 계약](quote-events.md)의 중복·역순 처리와 배포 순서를 따른다.
 - Outbox는 Kafka ack 이후 sent_at을 기록한다. 그 사이 장애는 같은 eventId 재발행을 일으킨다.
   BE는 eventId 중복 억제와 실제 처리 변경을 같은 영구 트랜잭션으로 묶어야 한다.
   여러 Outbox Worker는 순서를 바꿀 수 있다. 봉은 (dataset,symbol,start)별 가장 큰 version만 반영하고,
