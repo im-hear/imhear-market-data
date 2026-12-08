@@ -31,7 +31,8 @@ $env:MYSQL_PASSWORD = 'local-development-only'
   `receivedAt`은 조회 완료 시각이며 체결 시각이 아니다. `chartAsOf`는 마지막 수신 분봉의 시작 시각이다.
 - 분봉은 `source=kis-rest-minute`, `status=provisional`, `coverage=unknown`이다.
   `version`은 원문 해시에서 생성해 값 변경만 구분하며 크기로 수정 순서를 비교하지 않는다.
-- 기본 조회는 KRX `J`, `153000`, 과거 포함 `Y`, 최대 30개다. 당일 지원 API이며
+- 기본 조회는 KRX `J`, 한국 시간 현재 분과 `153000` 중 이른 시각, 과거 포함 `Y`, 최대 30개다.
+  미래 시각을 요청하면 KIS가 현재 값으로 채울 수 있어 요청 시각을 제한한다. 당일 지원 API이며
   전체 거래일·이력·체결 공백 복원을 보장하지 않는다. 현재가는 시간외 거래를 반영할 수 있어
   정규장 분봉 마지막 종가와 일치하지 않을 수 있다.
 

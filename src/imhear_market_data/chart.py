@@ -9,6 +9,14 @@ from decimal import Decimal
 def aggregate_bars(bars, interval_minutes):
     if interval_minutes not in (1, 5, 15, 30, 60):
         raise ValueError("Unsupported chart interval")
+    sources = {bar["source"] for bar in bars}
+    if len(sources) > 1 or not sources <= {
+        "kis-ticks",
+        "kiwoom-ticks",
+        "kis-rest-minute",
+        "kiwoom-rest-minute",
+    }:
+        raise ValueError("Mixed or unsupported chart sources")
     if interval_minutes == 1:
         return [dict(bar) for bar in bars]
     groups = {}
@@ -36,7 +44,7 @@ def aggregate_bars(bars, interval_minutes):
                 "volume": sum(b["volume"] for b in members),
                 "revision": hashlib.sha256(json.dumps(revisions).encode()).hexdigest(),
                 "observedMinutes": len(members),
-                "source": "kis-ticks",
+                "source": members[0]["source"],
                 "status": "provisional",
                 "coverage": "unknown",
             }

@@ -1,6 +1,8 @@
 # imhear-market-data
 
-ImHear 시장 데이터 서비스입니다. FastAPI 시작점과 KIS 체결 수집·Kafka·MySQL 원천 저장 Worker를 포함합니다.
+ImHear 시장 데이터 서비스입니다. FastAPI 시작점과 KIS·키움 체결 수집, Kafka·MySQL 원천 저장 Worker를 포함합니다.
+키움 전환은 [#30 실행·계약·후속 작업](docs/kiwoom-migration.md)을 확인하세요.
+명시적으로 키움을 선택하기 전에는 기존 KIS 경로를 유지합니다.
 [수집·저장 실행 방법과 검증 범위](docs/ingestion-storage.md)를 확인하세요. 실제 KIS 장중 검증은 아직 남아 있습니다.
 
 ## 준비

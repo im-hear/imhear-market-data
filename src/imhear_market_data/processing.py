@@ -7,6 +7,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from imhear_market_data.broker import topic
+from imhear_market_data.settings import tick_source
 from imhear_market_data.storage import migrate, store_tick
 from imhear_market_data.ticks import Tick
 
@@ -131,7 +132,7 @@ def process_tick(db, tick: Tick, alert_policy=None, now=None):
                     # PROVISIONAL POLICY: no calendar/watermark; do not claim complete coverage.
                     "status": "provisional",
                     "coverage": "unknown",
-                    "source": "kis-ticks",
+                    "source": tick_source(tick.dataset),
                 }
             c.execute(
                 "INSERT INTO processing_bars VALUES (%s,%s,%s,%s) "

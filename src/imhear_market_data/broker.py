@@ -7,6 +7,7 @@ import time
 from confluent_kafka import Consumer, KafkaError, KafkaException, Producer
 from confluent_kafka.admin import AdminClient, NewTopic
 
+from imhear_market_data.settings import DATASET_PATTERN
 from imhear_market_data.storage import store_tick
 from imhear_market_data.ticks import Tick
 
@@ -17,7 +18,7 @@ def broker_config() -> dict:
 
 def topic(dataset: str) -> str:
     # Validate namespace even when no trades have arrived yet.
-    if not re.fullmatch(r"live-(paper|real)|replay-[a-z0-9_-]{1,48}", dataset):
+    if not re.fullmatch(DATASET_PATTERN, dataset):
         raise ValueError("Invalid dataset")
     return f"imhear.{dataset}.ticks.v1"
 
