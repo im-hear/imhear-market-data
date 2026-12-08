@@ -53,9 +53,9 @@ currency, asOf, receivedAt, source, orderKey, sample, coverage를 담는다.
 **Files:** `docs/quote-events.md`, `docs/examples/quote-updated.json`, `README.md`, 관련 계약 문서.
 **Interfaces:** Task 1 이벤트 예시를 제공자 테스트에서 검증하고 BE 계약 테스트에 전달한다.
 
-- [ ] 토픽·key·필드·중복·역순·재연결·배포 순서·실행 명령 문서화.
-- [ ] Ruff, 전체 pytest(인프라 포함), 패키지·이미지 빌드 확인.
-- [ ] 별도 리뷰 후 `[Docs] #33:` 커밋. 실제 키움 수신 검증 여부를 명시.
+- [x] 토픽·key·필드·중복·역순·재연결·배포 순서·실행 명령 문서화.
+- [x] Ruff, 전체 pytest(인프라 포함), 패키지·이미지 빌드 확인.
+- [x] 별도 리뷰 후 `[Docs] #33:` 커밋. 실제 키움 수신 검증 여부를 명시.
 
 ## 실행 기록
 
@@ -68,3 +68,14 @@ currency, asOf, receivedAt, source, orderKey, sample, coverage를 담는다.
 
 - Task 2 완료: 실제 Kafka·MySQL·Redis + 합성 공급자 소켓으로 복구/재발행 확인. 전체 99 통과.
 - 테스트 수정: Redis의 Z와 이벤트의 +00:00은 같은 UTC 시각이므로 파싱 후 비교한다.
+
+- Task 3 완료: BE 계약·합성 예시·중복/역순/복구/배포 순서 문서화.
+- 별도 리뷰의 P2 수정: 지연 Redis와 구독 전 발행의 공백을 피하도록 DB 기준 재연결 스냅샷을 명시.
+- 별도 리뷰의 P2 수정: 유효한 Decimal 지수/소수 표기를 정수 문자열로 정규화. 새 테스트 2개 RED → GREEN.
+- 별도 리뷰의 예시 ID 검증 공백도 보강. 미해결 리뷰 지적 없음.
+- 최종 검증: 실제 로컬 MySQL·Redis·Kafka를 포함한 pytest 102 통과, skip 없음.
+- Ruff check/format, git diff --check, uv build --offline, Docker issue33-local 빌드 통과.
+- 기존 FastAPI/Starlette의 httpx 사용 deprecation warning 1건은 이번 변경과 무관하게 남음.
+- 실제 키움 인증·장중 수신 및 운영 처리량, BE SSE/FE 검증은 수행하지 않음. 공급자 소켓은 합성 입력.
+- 추가 운영 선택: 가격이 같은 최신 체결도 전달하므로 이벤트량이 체결량에 비례한다. 성능 상한은 별도 측정 필요.
+- 로컬 커밋만 남기고 사용자 지정 브랜치를 유지한다. push·PR·merge는 수행하지 않는다.

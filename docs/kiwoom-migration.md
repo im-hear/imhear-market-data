@@ -124,6 +124,9 @@ rawFields를 KIS 위치 기반으로 해석하는 소비자는 변경해야 한�
 
 ## 다른 저장소의 후속 작업
 
+종목 상세의 실시간 현재가 전달은 [#33 최신가 이벤트](quote-events.md)에 추가했다.
+시장 체결 시세 전달이며 사용자 주문 체결 처리는 포함하지 않는다.
+
 - **BE / 정주연:** MarketService source 허용 목록·REST null 시각·분봉 처리,
   MARKET_DATASET과 RedisMysqlPipelineStore 조회 namespace, 계약 테스트.
 - **FE / 정주연:** source/dataset 검증, 종목·차트 표시와 읽기 문구,
