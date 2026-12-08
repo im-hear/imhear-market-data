@@ -1,5 +1,11 @@
 # imhear-market-data
 
+## 공시 수집 (#35)
+
+OpenDART 공시·회사코드 수집은 키움 시세와 별도 Worker로 실행합니다.
+[DART 파이프라인 실행·원천/이벤트 계약·검증](docs/dart-pipeline.md)을 참고하세요.
+API 키는 추적하지 않는 로컬 설정 또는 실행 환경으로 주입합니다.
+
 ImHear 시장 데이터 서비스입니다. FastAPI 시작점과 KIS·키움 체결 수집, Kafka·MySQL 원천 저장 Worker를 포함합니다.
 키움 전환은 [#30 실행·계약·후속 작업](docs/kiwoom-migration.md)을 확인하세요.
 종목 상세용 최신가 이벤트는 [#33 BE 소비 계약·실행 방법](docs/quote-events.md)을 확인하세요.

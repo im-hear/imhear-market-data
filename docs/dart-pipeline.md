@@ -1,0 +1,79 @@
+# DART 공시 파이프라인 · #35
+
+최신 키움 develop을 기준으로 별도 구현했다. 시세 수집·FastAPI 기동과 독립된 명령으로 실행한다.
+
+```text
+OpenDART list.json / corpCode.xml
+    → 검증·회사/종목 코드 보존
+    → MySQL 문서 + 버전별 Outbox (같은 트랜잭션)
+    → 별도 Publisher → imhear.disclosures.dart.v1
+                         ├ 알림 Consumer (후속)
+                         └ 문서 색인 Worker (후속)
+```
+
+## 실행
+
+`config/dart.env.example`을 추적되지 않는 `.env.dart.local`에 복사해 키와 DB 접속값을 입력한다.
+키는 `DART_API_KEY`이며 기존 키움/KIS 환경과 무관하다. CLI는 지정한 dotenv만 읽고 이미 주입된 환경 변수를 덮어쓰지 않는다.
+
+```powershell
+uv sync --frozen
+uv run python -m imhear_market_data.dart --env-file .env.dart.local init
+uv run python -m imhear_market_data.dart --env-file .env.dart.local sync-corporations
+uv run python -m imhear_market_data.dart --env-file .env.dart.local collect --corp-code 00126380 --start 2026-12-07 --end 2026-12-07 --once
+uv run python -m imhear_market_data.dart --env-file .env.dart.local publish --create-topic --once
+```
+
+- `init`: DART 전용 테이블과 적용 checksum을 확인한다. 기존 시세 테이블은 변경하지 않는다.
+- `sync-corporations`: 공식 회사코드 ZIP을 검증해 회사·종목 매핑을 upsert한다. 파일을 디스크에 압축 해제하지 않는다. 미상장 회사의 종목 코드는 NULL이며 영문이 섞인 6자리 종목 코드도 보존한다.
+- `collect`: `--once`를 생략하면 기본 300초 간격으로 한국 날짜 기준 오늘과 앞선 2일을 재조회한다. `--corp-code`를 생략하면 전체 회사를 조회한다. 명시 날짜 백필은 `--once`로 실행한다.
+- `publish`: `--once`를 생략하면 5초 간격으로 미전달 Outbox를 전송한다. Kafka 확인 응답 후에만 전달 완료로 표시한다.
+
+MySQL은 원천 저장이며 Redis·PostgreSQL·LLM에 직접 쓰지 않는다. 뉴스 수집은 별도 이슈 #36이다.
+
+## 저장·재실행 계약
+
+| 테이블 | 의미 |
+| --- | --- |
+| `dart_disclosures` | 접수번호별 최신 관측 내용·버전·최초/최종 수집 시각 |
+| `dart_outbox` | 변경 버전의 불변 이벤트와 전달 상태. 재현용 원문 메타데이터 유지 |
+| `dart_checkpoints` | 마지막으로 모든 페이지를 저장한 조회 기간·완료 시각 |
+| `dart_corporations` | 8자리 회사코드·6자리 종목코드·회사명·원천 수정일 |
+
+접수번호는 문자열로 보존한다. 원문 내용의 해시는 수집 시각을 제외하며, 동일 관측의 재수집은 새 버전·이벤트를 만들지 않는다. 내용 변경 시 버전을 증가시키고, 늦게 저장되는 과거 관측이 더 최근 관측을 덮어쓰지 않게 한다. 페이지 안의 잘못된 항목 하나도 조용히 건너뛰지 않는다.
+
+공시 접수일은 원천이 날짜만 제공하므로 `publishedDate`와 `timePrecision=date`로 표시하고 `publishedAt`은 NULL로 둔다. 00시를 실제 발표 시각으로 만들어 넣지 않는다. 정정 공시는 `last_reprt_at=N`으로 함께 수집하며 새 접수번호와 제목의 정정 표시를 그대로 보존한다. 정정 전후 보고서 연결을 제목만 보고 추측하지 않는다.
+
+각 페이지의 문서·Outbox가 함께 커밋된다. 모든 날짜·페이지를 완료한 후에만 checkpoint를 갱신한다. 실패한 실행에서는 이미 저장한 페이지가 남을 수 있지만, 재시작은 1페이지부터 다시 읽고 유일 키로 중복을 억제한다. checkpoint는 검증된 완전성 watermark나 API 페이지 커서가 아니다. DART는 검색 시점의 고정 snapshot을 보장하지 않으므로 페이지가 변하는 동안의 일시적 누락 가능성은 겹치는 날짜 재조회로 보완한다. 장기 중단·과거 정정은 명시 백필이 필요하다. 기본 최대 1,000페이지 도달 시 성공 처리하지 않고 중단한다.
+
+이벤트의 `eventId`는 `dart:{접수번호}:{버전}`, Kafka key는 회사코드다. 발행 프로세스 잠금으로 버전 발행 순서를 보존한다. Kafka 확인 후 DB 완료 표시 전에 종료되면 같은 ID가 재전달될 수 있다. Consumer는 eventId 중복 제거와 문서별 버전 비교를 해야 한다. 문서 삭제나 옛 버전 정리는 이번 범위에 없다.
+
+## 장애와 Docker
+
+HTTP timeout/5xx 등은 제한된 재시도 후 지수 간격으로 다시 실행한다. 등록되지 않은 키·IP 거부·일일 한도 등은 명시적인 실패 코드로 종료한다. 응답 본문·키가 들어간 요청 URL·traceback을 출력하지 않는다. 제한된 요청/응답 크기와 redirect 금지를 적용한다.
+
+```powershell
+docker compose -f compose.pipeline.yaml -f compose.dart.yaml --profile disclosures run --rm dart-collector python -m imhear_market_data.dart init
+docker compose -f compose.pipeline.yaml -f compose.dart.yaml --profile disclosures up --build -d dart-collector dart-publisher
+docker compose -f compose.pipeline.yaml -f compose.dart.yaml --profile disclosures logs --tail 30 dart-collector dart-publisher
+```
+
+기존 Docker 저장 위치를 바꾸지 않는다. 각 Worker는 `on-failure:3`으로 비정상 종료에 한해 제한적으로 재시작한다. 키·한도 오류를 무한 재시작해 숨기지 않는다. 두 Worker가 중지돼도 커밋된 MySQL 원천·Outbox는 보존된다.
+
+## 검증
+
+```powershell
+uv run pytest tests/test_dart.py
+# 전용 *_test DB에서만 DOCUMENTS_INTEGRATION=1로 test_dart_storage.py 실행
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest
+uv build
+```
+
+12월 8일 제공된 키로 삼성전자 하루 공시 3건 적재, 같은 기간 재조회 신규 변경 0건, Kafka 3건 전달 및 재실행 0건, 회사코드 120,172건 upsert를 확인했다. 실제 DB 원자성·정정·중복·전달 실패 검증은 별도 테스트 DB에서 수행했다. 실제 알림·색인·AI 요약·보고서 첨부파일 다운로드는 구현하지 않았다.
+
+## 공식 근거
+
+- [공시검색: 인자·접수일·정정·원문 링크·오류 코드](https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019001)
+- [공시정보 개발가이드](https://opendart.fss.or.kr/guide/main.do?apiGrpCd=DS001)
