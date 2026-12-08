@@ -79,3 +79,9 @@ GitHub Actions는 설정만 추가했으며 원격 실행 결과는 아직 없�
 
 [가공 실행·소비 계약](docs/market-data-processing.md)과
 [임시 정책 및 PR 전달 사항](docs/issue-19-pr-notes.md)을 참고한다.
+
+## 뉴스 수집 (#36)
+
+뉴스 검색은 NAVER API HUB의 별도 Worker로 수집·저장·Kafka 발행합니다.
+[뉴스 파이프라인 실행·호출 예산·원천/이벤트 계약·이용 조건](docs/news-pipeline.md)을 참고하세요.
+API HUB에서 발급한 키를 추적하지 않는 로컬 설정 또는 실행 환경으로 주입합니다.
