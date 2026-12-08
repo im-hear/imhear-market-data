@@ -120,7 +120,20 @@ PIPELINE_INTEGRATION=1 MYSQL_PASSWORD=local-development-only uv run pytest
 - 원천 형식의 합성 WebSocket 수신 → 실제 Kafka → MySQL/Redis → Outbox → 실제 Kafka 소비 검증.
 - 중복·역순·동일 초 누적량·동일 가격 새 체결·동시 처리·ID 충돌·DB rollback 검증.
 - Redis 실패 후 재처리, Kafka ack 후 재발행 시 동일 ID/payload 유지 검증.
-- 실제 키움 장중 수신, 운영 지연·처리량, BE·FE 연결 검증은 별도로 남아 있다.
+- 실제 키움 정규장 연속 수신, 운영 지연·처리량, BE·FE 연결 검증은 별도로 남아 있다.
 
 2026-12-08 로컬 검증: 전체 102개 통과(skip 없음), Ruff check/format·패키지·Docker 빌드 통과.
 기존 FastAPI/Starlette의 httpx 사용 deprecation warning 1건은 남아 있다.
+
+### 실제 키움 모의 서버 수신 확인 (2026-12-08)
+
+- 16:19:45 KST에 실제 `0B` 응답을 수신했으나, 기존 파서가 거래소 필드 `9081`을
+  `"1"`로 가정해 중단했다. [공식 명세](https://openapi.kiwoom.com/guide/apiGuideContents/14/0B)와
+  실수신 값은 `"KRX"`다. 파서와 합성 픽스처를 수정하고 NXT·숫자 코드·누락 값 거부를 검증했다.
+- 수정 후 16:21:48 KST에 실제 모의 서버에서 삼성전자 시세 1건을 새로 수신했다.
+  원천 시각 `2026-12-08T07:21:48+00:00`, 수신 시각 `2026-12-08T07:21:48.055133+00:00`.
+- `live-kiwoom-paper`의 MySQL 최신가·Redis payload·quote.updated의 원천 ID 일치를 확인했다.
+  Outbox sent_at은 `2026-12-08 07:21:48.163413` UTC이며, 별도 Kafka 소비로
+  이벤트 ID·payload·종목 key 일치를 확인했다. 사용자 주문은 호출하지 않았다.
+- 단건 전 구간 검증이며 정규장 연속 수신·무결측·운영 성능 보장은 아니다.
+  회귀 검증은 전체 108개 통과(skip 없음), Ruff check/format 통과.

@@ -40,7 +40,7 @@ def parse_frame(frame, dataset, received_at, business_date):
         if not isinstance(row, dict) or row.get("type") != "0B":
             raise ValueError("Expected stock execution event")
         values = row.get("values")
-        if not isinstance(values, dict) or values.get("9081") != "1":
+        if not isinstance(values, dict) or values.get("9081") != "KRX":
             raise ValueError("Expected explicit KRX exchange")
         clock = values.get("20")
         if not isinstance(clock, str) or not re.fullmatch(r"[0-9]{6}", clock):
