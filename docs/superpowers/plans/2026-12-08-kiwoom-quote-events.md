@@ -33,10 +33,10 @@
 출력은 기존 envelope + `type=quote.updated`; data에는 sourceEventId, market, price,
 currency, asOf, receivedAt, source, orderKey, sample, coverage를 담는다.
 
-- [ ] 실제 MySQL에서 최초·동가 새 체결·중복·역순·같은 초·충돌·rollback 테스트 작성.
-- [ ] `PIPELINE_INTEGRATION=1 ... pytest tests/test_quote_events.py -q`로 새 이벤트 부재 실패 확인.
-- [ ] 최신가 갱신 분기에 이벤트 생성 추가. DB 스키마는 변경하지 않는다.
-- [ ] 집중 테스트 및 전체 테스트 통과 후 `[Feat] #33:` 커밋.
+- [x] 실제 MySQL에서 최초·동가 새 체결·중복·역순·같은 초·충돌·rollback 테스트 작성.
+- [x] `PIPELINE_INTEGRATION=1 ... pytest tests/test_quote_events.py -q`로 새 이벤트 부재 실패 확인.
+- [x] 최신가 갱신 분기에 이벤트 생성 추가. DB 스키마는 변경하지 않는다.
+- [x] 집중 테스트 및 전체 테스트 통과 후 `[Feat] #33:` 커밋.
 
 ### Task 2: 수신부터 전달까지 복구 검증
 
@@ -63,3 +63,5 @@ currency, asOf, receivedAt, source, orderKey, sample, coverage를 담는다.
 - 결정: 기존 KIS 소비자 영향 최소화를 위해 새 이벤트는 키움에 한정한다.
 - 결정: 동일 가격 새 체결도 최신 시각을 전달해야 하므로 이벤트를 발행한다.
 - 결정: 단일 인스턴스 publisher라도 재전송이 가능하므로 BE는 eventId와 orderKey를 함께 검증한다.
+
+- Task 1 완료: 새 동작 테스트 RED(4 실패) → GREEN(5 통과). 전체 인프라 테스트 97 통과.
