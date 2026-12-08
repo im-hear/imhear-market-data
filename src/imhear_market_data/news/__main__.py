@@ -9,8 +9,8 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
-from pymysql import InterfaceError, OperationalError
 
+from imhear_market_data.core.document_worker import RunContext
 from imhear_market_data.news.client import NewsClient, NewsError, target
 from imhear_market_data.news.storage import TOPIC, NewsStore, migrate
 from imhear_market_data.news.worker import collect
@@ -42,16 +42,23 @@ def main(argv=None):
     scan.add_argument("--daily-budget", type=int, default=1000)
     scan.add_argument("--interval", type=float, default=300)
     scan.add_argument("--once", action="store_true")
+    scan.add_argument("--max-retries", type=int, default=3)
     publisher = sub.add_parser("publish")
     publisher.add_argument("--once", action="store_true")
     publisher.add_argument("--interval", type=float, default=5)
     publisher.add_argument("--create-topic", action="store_true")
+    publisher.add_argument("--max-retries", type=int, default=3)
     args = parser.parse_args(argv)
     if args.env_file:
         if not args.env_file.is_file():
             parser.error("Environment file does not exist")
         load_dotenv(args.env_file, override=False)
+    run = RunContext("news", args.command, NewsError)
     try:
+        retries = getattr(args, "max_retries", 0)
+        if not 0 <= retries <= 10:
+            raise ValueError("Retry count must be 0..10")
+        run.max_retries = 0 if getattr(args, "once", True) else retries
         if hasattr(args, "interval") and not 1 <= args.interval <= 86400:
             raise ValueError("Polling interval must be 1..86400 seconds")
         if args.command == "collect":
@@ -83,15 +90,17 @@ def main(argv=None):
                         if exc.args[0].code() != KafkaError.TOPIC_ALREADY_EXISTS:
                             raise
             sender = Sender(TOPIC)
-        failures = 0
         while True:
             db, client = None, None
+            run.begin("connect")
+            delay = args.interval if hasattr(args, "interval") else 0
             try:
                 db = connect()
                 store = NewsStore(db)
+                run.stage = args.command
                 if args.command == "init":
                     migrate(db)
-                    print('{"schema":"naver-news","ready":true}')
+                    run.success(schema="naver-news", ready=True)
                     return 0
                 if args.command == "collect":
                     client = NewsClient(
@@ -111,28 +120,14 @@ def main(argv=None):
                             since,
                             max_pages=args.max_pages,
                         )
-                        print(json.dumps(result), flush=True)
+                        run.emit("completed", **result)
+                    run.success(targets=len(targets))
                 else:
-                    print(json.dumps({"published": store.publish(sender)}), flush=True)
-                failures = 0
-            except NewsError as exc:
-                if not exc.retryable or args.once:
+                    run.success(published=store.publish(sender))
+            except Exception as exc:
+                delay = run.retry(exc)
+                if delay is None:
                     raise
-                failures += 1
-                print(
-                    json.dumps({"status": "retrying", "code": exc.code}),
-                    file=sys.stderr,
-                    flush=True,
-                )
-            except (InterfaceError, OperationalError, RuntimeError):
-                if getattr(args, "once", True):
-                    raise
-                failures += 1
-                print(
-                    '{"status":"retrying","code":"storage-or-delivery"}',
-                    file=sys.stderr,
-                    flush=True,
-                )
             finally:
                 if client is not None:
                     client.close()
@@ -140,12 +135,12 @@ def main(argv=None):
                     db.close()
             if args.once:
                 return 0
-            time.sleep(min(300, 2 ** min(failures, 8)) if failures else args.interval)
+            time.sleep(delay)
     except KeyboardInterrupt:
+        run.emit("stopped")
         return 0
     except Exception as exc:
-        code = exc.code if isinstance(exc, NewsError) else type(exc).__name__
-        print(json.dumps({"status": "failed", "code": code}), file=sys.stderr)
+        run.failed(exc)
         return 2
 
 

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import random
 import re
 import time
 from dataclasses import dataclass
@@ -12,12 +13,15 @@ from urllib.parse import urlsplit
 
 import httpx
 
+from imhear_market_data.core.http_retry import retry_after
+
 
 class NewsError(RuntimeError):
-    def __init__(self, code: str, *, retryable: bool = False):
+    def __init__(self, code: str, *, retryable: bool = False, retry_after: float = 0):
         super().__init__(f"News collection failed ({code})")
         self.code = code
         self.retryable = retryable
+        self.retry_after = retry_after
 
 
 class PlainText(HTMLParser):
@@ -147,6 +151,7 @@ class NewsClient:
         if not 1 <= len(query.strip()) <= 200 or not 1 <= start <= 1000 or not 1 <= display <= 100:
             raise ValueError("Invalid news query or pagination")
         for attempt in range(3):
+            cause = None
             self._reserve()
             self._sleep(0.5)
             try:
@@ -163,7 +168,10 @@ class NewsClient:
                     },
                 ) as response:
                     if response.status_code >= 500:
-                        raise NewsError(f"http-{response.status_code}", retryable=True)
+                        wait = retry_after(response.headers.get("Retry-After"))
+                        raise NewsError(
+                            f"http-{response.status_code}", retryable=wait <= 30, retry_after=wait
+                        )
                     if response.status_code != 200:
                         raise NewsError(
                             "quota"
@@ -196,15 +204,16 @@ class NewsClient:
                     raise NewsError("page-disappeared", retryable=True)
                 now = datetime.now(UTC)
                 return Page([Document.parse(row, now) for row in rows], body["total"])
-            except httpx.HTTPError:
+            except httpx.HTTPError as exc:
                 error = NewsError("transport", retryable=True)
-            except (ValueError, TypeError, KeyError, OverflowError):
-                raise NewsError("invalid-response") from None
+                cause = exc
+            except (ValueError, TypeError, KeyError, OverflowError) as exc:
+                raise NewsError("invalid-response") from exc
             except NewsError as exc:
                 error = exc
             if not error.retryable or attempt == 2:
-                raise error from None
-            self._sleep(2**attempt)
+                raise error from cause
+            self._sleep(max(2**attempt + random.uniform(0, 1), error.retry_after))
         raise AssertionError("Unreachable")
 
 
