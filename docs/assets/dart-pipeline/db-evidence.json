@@ -1,0 +1,36 @@
+{
+  "capturedAtUtc": "2026-12-08T08:48:35.836482+00:00",
+  "mysqlVersion": "8.4.13",
+  "source": "dart",
+  "scope": "actual-local-mysql-select",
+  "counts": {
+    "documents": 3,
+    "outbox": 3,
+    "companyMappings": 120172,
+    "pendingOutbox": 0
+  },
+  "query": "SELECT receipt_no, stock_code, LEFT(title,24) AS title, receipt_date, revision FROM dart_disclosures ORDER BY receipt_no DESC LIMIT 3",
+  "rows": [
+    {
+      "receipt_no": "20261207800533",
+      "stock_code": "005930",
+      "title": "조회공시요구(풍문또는보도)에대한답변(미확정)",
+      "receipt_date": "2026-12-07",
+      "revision": 1
+    },
+    {
+      "receipt_no": "20261207800248",
+      "stock_code": "005930",
+      "title": "조회공시요구(풍문또는보도)          ",
+      "receipt_date": "2026-12-07",
+      "revision": 1
+    },
+    {
+      "receipt_no": "20261207000446",
+      "stock_code": "005930",
+      "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+      "receipt_date": "2026-12-07",
+      "revision": 1
+    }
+  ]
+}

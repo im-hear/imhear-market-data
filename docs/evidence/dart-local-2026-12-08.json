@@ -1,0 +1,19 @@
+{
+  "checkedOn": "2026-12-08",
+  "developBase": "f4a4193",
+  "provider": "opendart",
+  "mode": "one-off-api-mysql-kafka-verification",
+  "corporationCode": "00126380",
+  "receiptDate": "2026-12-07",
+  "sourceDisclosures": 3,
+  "repeatChanged": 0,
+  "deliveredEvents": 3,
+  "repeatPublished": 0,
+  "corporationMappings": 120172,
+  "unitTests": 20,
+  "isolatedMysqlTests": 5,
+  "fullSuite": { "passed": 107, "skipped": 26 },
+  "checks": ["ruff check", "ruff format --check", "uv build", "wheel SQL inclusion"],
+  "continuousCollectionStarted": false,
+  "notes": "API source data and credentials are not copied into this evidence file. Receipt dates have date precision only."
+}

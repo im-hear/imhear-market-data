@@ -1,0 +1,32 @@
+# Combine with compose.pipeline.yaml; init the DART schema before starting the workers.
+services:
+  dart-collector:
+    build: .
+    profiles: [disclosures]
+    restart: on-failure:3
+    env_file: ${DART_ENV_FILE:-.env.dart.local}
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    command: [python, -m, imhear_market_data.dart, collect, --interval, "300"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    stop_grace_period: 40s
+  dart-publisher:
+    build: .
+    profiles: [disclosures]
+    restart: on-failure:3
+    env_file: ${DART_ENV_FILE:-.env.dart.local}
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    command: [python, -m, imhear_market_data.dart, publish, --create-topic]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    stop_grace_period: 40s
