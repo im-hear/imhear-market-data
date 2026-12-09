@@ -1,6 +1,6 @@
 # 네이버 뉴스 파이프라인 · #36
 
-키움 시세와 DART 공시로부터 독립된 수집·저장·발행 Worker다. 최신 develop `f4a4193`에서 분기했으며 DART 브랜치의 파일을 의존하지 않는다.
+키움 시세와 DART 공시로부터 독립된 수집·저장·발행 Worker다. 최초 develop `f4a4193`에서 분기했으며, 2026-12-09 공시 PR #39가 병합된 develop `bbb6ee7`과 동기화했다. 뉴스 실행은 DART Worker의 기동에 의존하지 않는다.
 
 ```text
 NAVER API HUB /search/v1/news (날짜순)
@@ -63,6 +63,45 @@ docker compose -f compose.pipeline.yaml -f compose.news.yaml --profile news up -
 ## 이용 조건
 
 2026-10-07 시행 NAVER API HUB 약관은 검색 결과의 가공·보관·AI 입력에 제한을 두고 있다. 이번 기술 구현이 데이터 사용 허락이나 개인 프로젝트의 약관 예외를 의미하지 않는다. 장기 보관·AI 연계의 사용 권한은 별도 확인 대상이며, 이번 코드에는 LLM 호출을 넣지 않았다. 현재 영속 저장 데이터와 Outbox를 자동 삭제하는 보존 기간 정책은 구현하지 않았다.
+
+## 최신 develop 동기화·실제 적재 · 2026-12-09
+
+공시 PR #39 병합 후 뉴스 브랜치를 develop `bbb6ee7`과 충돌 없이 병합했다. 기존 뉴스 client·worker·storage·CLI와 공통 실행/HTTP 재시도·Kafka·DB 연결 코드는 보류 전 `b4f864c`와 동일하다. 이번에는 런타임 로직을 추가하지 않고 통합 회귀와 실제 적재를 다시 검증했다.
+
+삼성전자·SK하이닉스 각 최신 100개, 총 200개 검색 결과를 API 2회로 받아 신규 기사 160건을 저장했다. 검색어 사이에 같은 기사가 있으므로 검색 결과 수와 기사 수는 다르다.
+
+| 저장 항목 | 이전 | 적재 후 |
+| --- | ---: | ---: |
+| 중복 제거 기사 | 144 | 304 |
+| 기사·종목·검색어 연결 | 207 | 407 |
+| 검색어별 스냅샷 | 200 | 400 |
+| 버전·종목별 Outbox 이벤트 | 422 | 622 |
+| 미전달 이벤트 | 0 | 0 |
+
+- 동일한 실제 응답을 메모리에서 재처리한 결과 변경·새 이벤트가 모두 0건이었다. 재처리 검증에는 API를 추가 호출하지 않았다.
+- 새 Outbox 이벤트 200건을 Kafka에 전달했고 재발행은 0건이었다. 이벤트 200건은 기사 200건을 의미하지 않는다.
+- 이번 조회는 종목당 1페이지로 제한해 `coverage=capped`로 기록했다. 최근 48시간 전체 수집 완료를 주장하지 않는다.
+- 전체 pytest **175 통과·33 건너뜀**, 뉴스 MySQL 테스트 **6 통과**, 공시 MySQL 테스트 **6 통과**, Ruff·wheel·Docker 이미지 `imhear-market-data:news-develop-sync` 빌드를 확인했다. 기본 pytest에는 기존 Starlette 경고 1건이 있다.
+- wheel에 뉴스 초기·검색 스냅샷 마이그레이션과 DART SQL이 함께 포함되는지 확인했다. DB 테스트는 별도 `*_test`에서 실행했다.
+- 상시 뉴스 수집은 시작하지 않았다. 기존 기사·공시를 삭제하지 않았으며 실제 원문·검색 결과를 저장소 증거 파일에 복사하지 않았다.
+
+[호출 수·적재 전후·동일 응답 재처리·전달 기록](evidence/news-local-2026-12-09.json). 측정 시각은 파일의 UTC 기준이며 이후 조회 결과는 달라질 수 있다. 기존 성능 측정은 [성능 기록](news-performance.md), [실행부 비용](news-guidelines.md#전후-실행-비용)을 참고한다. 이번 동기화에서 뉴스 실행 경로의 소스는 동일하므로 추가적인 성능 개선을 주장하지 않는다.
+
+### DataGrip 조회
+
+```sql
+SELECT COUNT(*) AS article_count
+FROM market_data.naver_news_documents;
+
+SELECT
+    JSON_UNQUOTE(JSON_EXTRACT(payload, '$.title')) AS title,
+    published_at AS published_at_utc,
+    original_url,
+    revision
+FROM market_data.naver_news_documents
+ORDER BY published_at DESC
+LIMIT 30;
+```
 
 ## 검증과 근거
 
