@@ -1,0 +1,17 @@
+{
+  "capturedAtUtc": "2026-12-09T08:39:18.567890+00:00",
+  "scope": "configured-kospi-majors-50",
+  "configuredCompanies": 50,
+  "companiesInCorporationMaster": 50,
+  "scanDate": "2026-12-08",
+  "apiPages": 2,
+  "observedKospiDisclosures": 152,
+  "selectedDisclosures": 18,
+  "changedFirstRun": 18,
+  "changedReplay": 0,
+  "published": 18,
+  "pendingOutbox": 0,
+  "scopedCheckpoints": 1,
+  "continuousWorkerStarted": false,
+  "notes": "One-day bounded validation; names/codes in master do not independently certify present exchange membership. Every stored response checked corp_cls=Y."
+}
