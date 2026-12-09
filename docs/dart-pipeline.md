@@ -50,6 +50,8 @@ uv run python -m imhear_market_data.dart --env-file .env.dart.local collect --ta
 
 성공 로그의 `targetCount`는 목록 지정 시 기업 수이며 전체 수집은 `null`(기업 수 제한 없음)이다. `observed`는 조회한 코스피 공시 수, `selected`는 저장 대상 공시 수, `changed`는 신규/변경 저장 수다. 전체 수집에서는 `observed=selected`이며 공시가 없는 기업은 가짜 레코드로 채우지 않는다.
 
+2026-12-09 전체 수집 전환과 실제 Docker 기동·저장·전달 결과는 [코스피 전체 수집 검증](dart-kospi-all.md)에 기록했다.
+
 ## 저장·재실행 계약
 
 | 테이블 | 의미 |
