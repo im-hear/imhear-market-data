@@ -236,13 +236,14 @@ class Store:
         self.saved.extend(docs)
         return len(docs)
 
-    def complete(self, *args):
-        self.completed.append(args)
+    def complete(self, *args, **kwargs):
+        self.completed.append((*args, kwargs))
 
 
 def test_page_failure_preserves_documents_but_does_not_advance_checkpoint():
     class Source:
-        def page(self, day, number, corp):
+        def page(self, day, number, corp, *, corp_cls):
+            assert corp_cls == "Y"
             if number == 2:
                 raise DartError("800", retryable=True)
             return Page([document()], 2)
@@ -258,7 +259,8 @@ def test_page_cap_never_reports_complete_and_retry_starts_from_first_page():
     calls = []
 
     class Source:
-        def page(self, day, number, corp):
+        def page(self, day, number, corp, *, corp_cls):
+            assert corp_cls == "Y"
             calls.append(number)
             return Page([document()], 2)
 
@@ -268,7 +270,7 @@ def test_page_cap_never_reports_complete_and_retry_starts_from_first_page():
     assert not store.completed
     assert collect(Source(), store, DAY, DAY)["pages"] == 2
     assert calls == [1, 1, 2]
-    assert store.completed == [(DAY, DAY, "")]
+    assert store.completed == [(DAY, DAY, "", {"scope": "kospi:all:all"})]
 
 
 def test_cli_keeps_admin_alive_until_topic_futures_finish(monkeypatch):

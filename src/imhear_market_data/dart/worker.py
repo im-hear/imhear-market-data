@@ -26,11 +26,7 @@ def collect(
         while True:
             if pages >= max_pages:
                 raise DartError("page-limit")
-            result = (
-                client.page(day, number, corp_code, corp_cls="Y")
-                if targets is not None
-                else client.page(day, number, corp_code)
-            )
+            result = client.page(day, number, corp_code, corp_cls="Y")
             if result.total_pages and result.total_pages < number:
                 raise DartError("invalid-page")
             documents = result.documents
@@ -53,5 +49,7 @@ def collect(
         store.complete(start, end, corp_code, scope=scope)
         result["targetCount"] = len(targets)
     else:
-        store.complete(start, end, corp_code)
+        # Full KOSPI scans must not reuse an all-market or selected-company checkpoint.
+        store.complete(start, end, corp_code, scope=f"kospi:all:{corp_code or 'all'}")
+        result["targetCount"] = None
     return result

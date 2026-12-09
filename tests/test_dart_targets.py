@@ -1,4 +1,4 @@
-"""Collect only configured KOSPI companies, keeping pagination and scope explicit."""
+"""Collect all KOSPI disclosures by default, retaining optional target filtering."""
 
 import json
 
@@ -13,6 +13,29 @@ from imhear_market_data.dart.worker import collect
 class ScopedStore(Store):
     def complete(self, *args, **kwargs):
         self.completed.append((args, kwargs))
+
+
+def test_default_collect_keeps_every_kospi_company_and_uses_separate_checkpoint():
+    requests = []
+
+    def handle(request):
+        requests.append(request)
+        assert request.url.params.get("corp_cls") == "Y"
+        number = int(request.url.params["page_no"])
+        code = "005930" if number == 1 else "123456"
+        return httpx.Response(
+            200,
+            json=page_payload(
+                page_no=number, total_page=2, list=[document(stock_code=code, corp_cls="Y").raw]
+            ),
+        )
+
+    store = ScopedStore()
+    result = collect(client(handle), store, DAY, DAY)
+    assert len(requests) == 2
+    assert [doc.item.stock_code for doc in store.saved] == ["005930", "123456"]
+    assert result == {"pages": 2, "observed": 2, "selected": 2, "changed": 2, "targetCount": None}
+    assert store.completed == [((DAY, DAY, ""), {"scope": "kospi:all:all"})]
 
 
 def test_kospi_request_and_target_filter_preserve_all_pages():
@@ -39,13 +62,14 @@ def test_kospi_request_and_target_filter_preserve_all_pages():
 
 
 @pytest.mark.parametrize("market", ["K", "N", "E", "", None])
-def test_wrong_or_missing_market_never_saves_or_advances_checkpoint(market):
+@pytest.mark.parametrize("targets", [None, frozenset({"005930"})])
+def test_wrong_or_missing_market_never_saves_or_advances_checkpoint(market, targets):
     store = ScopedStore()
     source = client(
         lambda _: httpx.Response(200, json=page_payload(list=[document(corp_cls=market).raw]))
     )
     with pytest.raises(DartError):
-        collect(source, store, DAY, DAY, targets=frozenset({"005930"}))
+        collect(source, store, DAY, DAY, targets=targets)
     assert not store.saved
     assert not store.completed
 
@@ -55,8 +79,10 @@ def test_changed_target_set_and_corporation_filter_have_separate_checkpoints():
     store = ScopedStore()
     for codes, corp in [({"005930"}, ""), ({"005930", "000660"}, ""), ({"005930"}, "00126380")]:
         collect(source, store, DAY, DAY, targets=frozenset(codes), corp_code=corp)
+    collect(source, store, DAY, DAY)
+    collect(source, store, DAY, DAY, corp_code="00126380")
     scopes = [kwargs["scope"] for _, kwargs in store.completed]
-    assert len(set(scopes)) == 3
+    assert len(set(scopes)) == 5
     assert all(len("dart:" + scope) <= 96 for scope in scopes)
 
 
@@ -95,7 +121,7 @@ def test_invalid_target_file_fails_before_database_or_api_access(tmp_path, monke
     assert cli.main(["collect", "--targets", str(path), "--once"]) == 2
 
 
-def test_default_cli_collects_fifty_targets_and_waits_five_minutes(monkeypatch):
+def test_default_cli_collects_all_kospi_and_waits_five_minutes(monkeypatch):
     from imhear_market_data.dart import __main__ as cli
 
     calls, closed, delays = [], [], []
@@ -106,7 +132,7 @@ def test_default_cli_collects_fifty_targets_and_waits_five_minutes(monkeypatch):
 
     def run(*args, **kwargs):
         calls.append(kwargs)
-        return {"pages": 1, "observed": 0, "selected": 0, "changed": 0, "targetCount": 50}
+        return {"pages": 1, "observed": 0, "selected": 0, "changed": 0, "targetCount": None}
 
     def sleep(delay):
         delays.append(delay)
@@ -119,8 +145,7 @@ def test_default_cli_collects_fifty_targets_and_waits_five_minutes(monkeypatch):
     assert cli.main(["collect"]) == 0
     assert delays == [300]
     assert closed == [True]
-    assert len(calls[0]["targets"]) == 50
-    assert {"005930", "000660", "005380", "105560"} <= calls[0]["targets"]
+    assert calls[0]["targets"] is None
 
 
 def test_custom_targets_are_loaded_and_order_does_not_change_scope(tmp_path):
@@ -137,3 +162,25 @@ def test_custom_targets_are_loaded_and_order_does_not_change_scope(tmp_path):
         path.write_text(json.dumps(ordered), encoding="utf-8")
         collect(source, store, DAY, DAY, targets=load_targets(path))
     assert store.completed[0] == store.completed[1]
+
+
+def test_cli_explicit_target_file_still_restricts_the_universe(tmp_path, monkeypatch):
+    from imhear_market_data.dart import __main__ as cli
+
+    path = tmp_path / "targets.json"
+    path.write_text(json.dumps([{"stockCode": "005930", "name": "test"}]), encoding="utf-8")
+    calls = []
+
+    class DB:
+        def close(self):
+            pass
+
+    def run(*args, **kwargs):
+        calls.append(kwargs["targets"])
+        return {"pages": 1, "observed": 0, "selected": 0, "changed": 0, "targetCount": 1}
+
+    monkeypatch.setenv("DART_API_KEY", KEY)
+    monkeypatch.setattr(cli, "connect", DB)
+    monkeypatch.setattr(cli, "collect", run)
+    assert cli.main(["collect", "--targets", str(path), "--once"]) == 0
+    assert calls == [frozenset({"005930"})]
