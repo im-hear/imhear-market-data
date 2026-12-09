@@ -141,6 +141,19 @@ def test_schema_and_corporations_are_idempotent(db):
     assert len(rows(db, "dart_corporations")) == 1
 
 
+def test_target_scopes_do_not_overwrite_legacy_or_other_target_checkpoints(db):
+    store = DartStore(db)
+    store.complete(DAY, DAY, "")
+    store.complete(DAY, DAY, "", scope="kospi:" + "a" * 64)
+    store.complete(DAY, DAY, "", scope="kospi:" + "b" * 64)
+    store.complete(DAY, DAY + timedelta(days=1), "", scope="kospi:" + "a" * 64)
+    records = {row["job_key"]: row for row in rows(db, "dart_checkpoints")}
+    assert len(records) == 3
+    assert records["dart:all"]["scanned_through"] == DAY
+    assert records["dart:kospi:" + "a" * 64]["scanned_through"] == DAY + timedelta(days=1)
+    assert records["dart:kospi:" + "b" * 64]["scanned_through"] == DAY
+
+
 def test_pending_network_delivery_does_not_lock_new_ingestion(db):
     store = DartStore(db)
     store.save_page([document()])

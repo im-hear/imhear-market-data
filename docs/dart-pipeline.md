@@ -26,10 +26,29 @@ uv run python -m imhear_market_data.dart --env-file .env.dart.local publish --cr
 
 - `init`: DART 전용 테이블과 적용 checksum을 확인한다. 기존 시세 테이블은 변경하지 않는다.
 - `sync-corporations`: 공식 회사코드 ZIP을 검증해 회사·종목 매핑을 upsert한다. 파일을 디스크에 압축 해제하지 않는다. 미상장 회사의 종목 코드는 NULL이며 영문이 섞인 6자리 종목 코드도 보존한다.
-- `collect`: `--once`를 생략하면 기본 300초 간격으로 한국 날짜 기준 오늘과 앞선 2일을 재조회한다. `--corp-code`를 생략하면 전체 회사를 조회한다. 명시 날짜 백필은 `--once`로 실행한다.
+- `collect`: 기본 대상은 **코스피 주요 기업 50개**다. `--once`를 생략하면 수집 완료 후 **300초(5분)** 대기하고 한국 날짜 기준 오늘과 앞선 2일을 재조회한다. 명시 날짜 백필은 `--once`로 실행한다.
 - `publish`: `--once`를 생략하면 5초 간격으로 미전달 Outbox를 전송한다. Kafka 확인 응답 후에만 전달 완료로 표시한다.
 
 MySQL은 원천 저장이며 Redis·PostgreSQL·LLM에 직접 쓰지 않는다. 뉴스 수집은 별도 이슈 #36이다.
+
+## 기본 대상 · 코스피 주요 기업 50개
+
+[기본 기업 목록](../src/imhear_market_data/dart/kospi-majors.json)은 반도체·자동차·금융·조선·제약·인터넷 등 여러 업종의 운영 대상이다. 시가총액 상위 50위나 KOSPI50 지수 구성종목을 의미하지 않으며 투자 추천 목록도 아니다. 회사명은 목록의 표시용이고 원천 회사명·식별자는 DART 응답을 보존한다.
+
+공식 공시검색의 `corp_cls=Y`(유가증권시장)로 일자별 전체 페이지를 읽고, 응답의 시장 구분도 확인한 뒤 목록의 종목코드와 일치하는 공시만 저장·발행한다. 제외된 회사만 있는 페이지도 다음 페이지까지 조회한다. 기업마다 50번 요청하지 않으며 실제 요청 수는 날짜별 코스피 공시 페이지 수에 따라 달라진다. 상장폐지·시장 이전은 운영 목록에서 별도로 점검한다.
+
+기본 50개와 다른 대상이 필요하면 같은 JSON 형식의 파일을 `--targets`로 지정한다. 파일은 1~500개, 중복 없는 6자리 종목코드와 회사명이 필요하며 잘못된 설정은 DB/API 접근 전에 실패한다. 목록은 프로세스 시작 시 읽으므로 변경 후 Worker를 재시작한다. Docker 이미지에도 기본 목록이 포함된다. 사용자 목록은 컨테이너에 읽기 전용으로 마운트하고 `collect --targets /config/targets.json`으로 실행할 수 있다.
+
+```powershell
+# 기본 50개 · 5분 대기. --corp-code는 이 목록 안에서 추가로 기업을 좁힌다.
+uv run python -m imhear_market_data.dart --env-file .env.dart.local collect
+# 운영 목록을 별도로 관리할 때
+uv run python -m imhear_market_data.dart --env-file .env.dart.local collect --targets config/my-dart-targets.json
+```
+
+기존 `dart:all` 또는 개별 회사의 checkpoint는 보존하고, 새 실행은 시장·대상 종목 집합·회사 조건을 해시한 별도 checkpoint를 사용한다. 목록 순서는 해시에 영향을 주지 않는다. 기업을 추가해도 기본 조회 기간 밖의 과거 공시가 자동 백필되지는 않으므로 필요한 기간을 `--start/--end --once`로 지정한다. 기존 저장 공시를 삭제하지 않는다.
+
+성공 로그의 `targetCount`는 설정된 기업 수, `observed`는 조회한 코스피 공시 수, `selected`는 대상 공시 수, `changed`는 신규/변경 저장 수다. 공시가 없는 기업은 가짜 레코드로 채우지 않는다.
 
 ## 저장·재실행 계약
 

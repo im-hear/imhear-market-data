@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 from imhear_market_data.core.document_worker import RunContext
 from imhear_market_data.dart.client import DartClient, DartError
 from imhear_market_data.dart.storage import TOPIC, DartStore, migrate
+from imhear_market_data.dart.targets import DEFAULT_TARGETS, load_targets
 from imhear_market_data.dart.worker import collect
 from imhear_market_data.storage import connect
 
@@ -27,6 +28,7 @@ def main(argv=None):
     scan.add_argument("--start", type=lambda v: datetime.strptime(v, "%Y-%m-%d").date())
     scan.add_argument("--end", type=lambda v: datetime.strptime(v, "%Y-%m-%d").date())
     scan.add_argument("--corp-code", default="")
+    scan.add_argument("--targets", type=Path, default=DEFAULT_TARGETS)
     scan.add_argument("--lookback-days", type=int, default=2)
     scan.add_argument("--max-pages", type=int, default=1000)
     scan.add_argument("--interval", type=float, default=300)
@@ -49,13 +51,14 @@ def main(argv=None):
         if not 0 <= retries <= 10:
             raise ValueError("Retry count must be 0..10")
         run.max_retries = 0 if getattr(args, "once", True) else retries
-        if args.command in {"collect", "sync-corporations"}:
-            client = DartClient(os.environ.get("DART_API_KEY", ""))
         if args.command == "collect":
+            targets = load_targets(args.targets)
             if (args.start is None) != (args.end is None) or not 0 <= args.lookback_days <= 30:
                 raise ValueError("Provide both start/end or a 0..30 day lookback")
             if args.start and not args.once:
                 raise ValueError("Explicit backfill dates require --once")
+        if args.command in {"collect", "sync-corporations"}:
+            client = DartClient(os.environ.get("DART_API_KEY", ""))
         if args.command == "publish":
             from imhear_market_data.broker import Sender, broker_config
 
@@ -100,6 +103,7 @@ def main(argv=None):
                         args.end or today,
                         corp_code=args.corp_code,
                         max_pages=args.max_pages,
+                        targets=targets,
                     )
                 else:
                     result = {"published": store.publish(sender)}

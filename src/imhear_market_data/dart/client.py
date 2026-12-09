@@ -134,9 +134,11 @@ class DartClient:
             self._sleep(max(min(2**attempt + random.uniform(0, 1), 8), error.retry_after))
         raise AssertionError("Unreachable")
 
-    def page(self, day: date, number: int, corp_code: str = "") -> Page:
+    def page(self, day: date, number: int, corp_code: str = "", *, corp_cls: str = "") -> Page:
         if number < 1 or (corp_code and not re.fullmatch(r"\d{8}", corp_code)):
             raise ValueError("Invalid DART page or corporation code")
+        if corp_cls not in {"", "Y", "K", "N", "E"}:
+            raise ValueError("Invalid DART market")
         params = {
             "bgn_de": day.strftime("%Y%m%d"),
             "end_de": day.strftime("%Y%m%d"),
@@ -148,6 +150,8 @@ class DartClient:
         }
         if corp_code:
             params["corp_code"] = corp_code
+        if corp_cls:
+            params["corp_cls"] = corp_cls
         # Application-level maintenance errors also use HTTP 200.
         for attempt in range(3):
             try:
@@ -191,6 +195,8 @@ class DartClient:
                 if any(d.item.rcept_dt != day for d in documents):
                     raise ValueError
                 if corp_code and any(d.item.corp_code != corp_code for d in documents):
+                    raise ValueError
+                if corp_cls and any(d.raw.get("corp_cls") != corp_cls for d in documents):
                     raise ValueError
             except (ValueError, TypeError, KeyError) as exc:
                 raise DartError("invalid-page") from exc

@@ -118,7 +118,7 @@ class DartStore:
             self.db.rollback()
             raise
 
-    def complete(self, start: date, end: date, corp_code: str):
+    def complete(self, start: date, end: date, corp_code: str, *, scope: str | None = None):
         try:
             with self.db.cursor() as cur:
                 cur.execute(
@@ -126,7 +126,7 @@ class DartStore:
                     "scanned_from=VALUES(scanned_from),scanned_through=VALUES(scanned_through),"
                     "completed_at=VALUES(completed_at)",
                     (
-                        f"dart:{corp_code or 'all'}",
+                        f"dart:{scope or corp_code or 'all'}",
                         start,
                         end,
                         datetime.now(UTC).replace(tzinfo=None),
