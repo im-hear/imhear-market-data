@@ -1,0 +1,75 @@
+{
+  "capturedAtUtc": "2026-12-09T09:45:17.463367+00:00",
+  "sourceCommit": "4d4d292dd3ce2371d411fe064dd6ca2b61b53109",
+  "developCommit": "bbb6ee7131093d747ecf25e9923d6163398aee96",
+  "targets": [
+    {
+      "symbol": "005930",
+      "query": "삼성전자"
+    },
+    {
+      "symbol": "000660",
+      "query": "SK하이닉스"
+    }
+  ],
+  "lookbackHours": 48,
+  "maxPagesPerTarget": 1,
+  "reservedApiAttempts": 2,
+  "before": {
+    "documents": 144,
+    "associations": 207,
+    "snapshots": 200,
+    "events": 422,
+    "pendingEvents": 0
+  },
+  "collection": [
+    {
+      "symbol": "005930",
+      "observed": 100,
+      "changed": 100,
+      "events": 100,
+      "coverage": "capped"
+    },
+    {
+      "symbol": "000660",
+      "observed": 100,
+      "changed": 60,
+      "events": 100,
+      "coverage": "capped"
+    }
+  ],
+  "identicalSourceReplay": [
+    {
+      "symbol": "005930",
+      "observed": 100,
+      "changed": 0,
+      "events": 0,
+      "coverage": "capped"
+    },
+    {
+      "symbol": "000660",
+      "observed": 100,
+      "changed": 0,
+      "events": 0,
+      "coverage": "capped"
+    }
+  ],
+  "afterIngestion": {
+    "documents": 304,
+    "associations": 407,
+    "snapshots": 400,
+    "events": 622,
+    "pendingEvents": 200
+  },
+  "publishedThisRun": 200,
+  "secondPublish": 0,
+  "after": {
+    "documents": 304,
+    "associations": 407,
+    "snapshots": 400,
+    "events": 622,
+    "pendingEvents": 0
+  },
+  "continuousWorkerStarted": false,
+  "notes": "Counts only. Search passages are provider snippets, not article bodies or AI summaries. Capped coverage is intentional and does not certify a complete 48-hour window. Replay used the exact captured response without another API request. Existing documents and associations were preserved."
+}

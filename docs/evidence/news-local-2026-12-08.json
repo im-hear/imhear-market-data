@@ -1,0 +1,18 @@
+{
+  "checkedOn": "2026-12-08",
+  "developBase": "f4a4193",
+  "provider": "naver-api-hub",
+  "mode": "one-off-api-mysql-kafka-verification",
+  "symbols": ["005930", "000660"],
+  "sourceItemsPerQuery": 100,
+  "distinctDocumentsAtVerification": 144,
+  "pendingOutboxAtVerification": 0,
+  "identicalSourceReplay": { "changed": 0, "events": 0 },
+  "unitTests": 19,
+  "isolatedMysqlTests": 6,
+  "fullSuite": { "passed": 106, "skipped": 27 },
+  "checks": ["ruff check", "ruff format --check", "uv build", "wheel SQL inclusion"],
+  "continuousCollectionStarted": false,
+  "llmOrEmbeddingImplemented": false,
+  "notes": "API source data is not copied into this evidence file. Search pages were capped deliberately; complete news coverage is not claimed."
+}
