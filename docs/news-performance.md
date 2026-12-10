@@ -18,3 +18,7 @@
 ```powershell
 uv run python tools/benchmark_documents.py <비교소스폴더> news <커밋> var/news-performance.json
 ```
+
+## 종목별 검색 근거 수정 후 검증
+
+[2026-12-10 검색 근거 회귀·성능 기록](news-search-evidence-verification.md)에 후속 전후 측정을 보존한다.

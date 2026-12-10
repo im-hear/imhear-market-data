@@ -1,0 +1,220 @@
+{
+  "baselineCommit": "cc251a891d877499508d136621a6f16f6f6a67b3",
+  "fixCommit": "fdbe07c2049eff45ba5bcd4b7dc890edff61a479",
+  "sourceSha256LfNormalized": {
+    "before": {
+      "src/imhear_market_data/news/storage.py": "54571817171fd227eb0fd88ab145c5f84c441ecb680fda7966fe1082f9d021d1"
+    },
+    "after": {
+      "src/imhear_market_data/news/storage.py": "45202a337381055a9ba969ac1d8776ecb8a4ee42d2d8979c5b7b6f6d99b741b5",
+      "src/imhear_market_data/news/events.py": "e57ed8c4e1052d4d2059a52e6314086a56f1640cf40f213041378d6e4642366d"
+    }
+  },
+  "storageReplay": {
+    "before": {
+      "provider": "news",
+      "revision": "cc251a8",
+      "environment": "Windows + Docker MySQL 8.4.13",
+      "input": "synthetic, no external requests",
+      "concurrency": 2,
+      "warmupBatches": 1,
+      "documentsPerBatch": 100,
+      "sampleCount": 5,
+      "batchInsertMs": {
+        "samples": [
+          834.8980999999185,
+          820.6658999997671,
+          904.4568999997864,
+          833.8917999999467,
+          941.0378000002311
+        ],
+        "p50": 834.8980999999185,
+        "p95": 941.0378000002311,
+        "min": 820.6658999997671,
+        "max": 941.0378000002311
+      },
+      "batchReplayMs": {
+        "samples": [
+          712.4856000000364,
+          729.9167999999554,
+          685.3108000004795,
+          793.5778000000937,
+          805.0548999999592
+        ],
+        "p50": 729.9167999999554,
+        "p95": 805.0548999999592,
+        "min": 685.3108000004795,
+        "max": 805.0548999999592
+      },
+      "pythonAllocatedPeakBytes": 621926,
+      "storageDuringDeliveryMs": {
+        "samples": [
+          15.873999999712396,
+          46.406999999817344,
+          15.28249999955733,
+          17.29940000041097,
+          16.272400000161724
+        ],
+        "p50": 16.272400000161724,
+        "p95": 46.406999999817344,
+        "min": 15.28249999955733,
+        "max": 46.406999999817344
+      },
+      "blockedStorageAttempts": 0,
+      "targets": {
+        "sourceWritesDuringDelivery": "5/5 succeed within the 1-second lock budget"
+      },
+      "p95Method": "nearest-rank, 5 samples = maximum; not a production SLA"
+    },
+    "after": {
+      "provider": "news",
+      "revision": "fdbe07c2049eff45ba5bcd4b7dc890edff61a479",
+      "environment": "Windows + Docker MySQL 8.4.13",
+      "input": "synthetic, no external requests",
+      "concurrency": 2,
+      "warmupBatches": 1,
+      "documentsPerBatch": 100,
+      "sampleCount": 5,
+      "batchInsertMs": {
+        "samples": [
+          811.9179000004806,
+          882.6613000001089,
+          834.5067999998719,
+          804.4927999999345,
+          832.6232999997956
+        ],
+        "p50": 832.6232999997956,
+        "p95": 882.6613000001089,
+        "min": 804.4927999999345,
+        "max": 882.6613000001089
+      },
+      "batchReplayMs": {
+        "samples": [
+          819.8819999997795,
+          826.4478999999483,
+          909.1405999997733,
+          796.7587000002823,
+          796.1616000002323
+        ],
+        "p50": 819.8819999997795,
+        "p95": 909.1405999997733,
+        "min": 796.1616000002323,
+        "max": 909.1405999997733
+      },
+      "pythonAllocatedPeakBytes": 646128,
+      "storageDuringDeliveryMs": {
+        "samples": [
+          13.758999999481603,
+          12.979500000255939,
+          12.789999999768042,
+          14.107300000432588,
+          13.838200000463985
+        ],
+        "p50": 13.758999999481603,
+        "p95": 14.107300000432588,
+        "min": 12.789999999768042,
+        "max": 14.107300000432588
+      },
+      "blockedStorageAttempts": 0,
+      "targets": {
+        "sourceWritesDuringDelivery": "5/5 succeed within the 1-second lock budget"
+      },
+      "p95Method": "nearest-rank, 5 samples = maximum; not a production SLA"
+    }
+  },
+  "twoSymbolRevision": {
+    "before": {
+      "revision": "cc251a8",
+      "environment": "Windows, Python 3.13, Docker MySQL 8.4.13",
+      "input": "synthetic, 100 articles, two symbols, one query per symbol",
+      "externalRequests": 0,
+      "warmupBatches": 1,
+      "sampleCount": 5,
+      "concurrency": 1,
+      "revisionBatchMs": {
+        "samples": [
+          815.1207000000795,
+          775.5949000002147,
+          825.3451000000496,
+          981.437399999777,
+          936.2460000002102
+        ],
+        "p50": 825.3451000000496,
+        "p95": 981.437399999777,
+        "min": 775.5949000002147,
+        "max": 981.437399999777
+      },
+      "misattributedSamsungEventsPerSample": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "proposedBudgetMs": 3000,
+      "p95Method": "nearest-rank, 5 samples = maximum; not a production SLA"
+    },
+    "after": {
+      "revision": "fdbe07c2049eff45ba5bcd4b7dc890edff61a479",
+      "environment": "Windows, Python 3.13, Docker MySQL 8.4.13",
+      "input": "synthetic, 100 articles, two symbols, one query per symbol",
+      "externalRequests": 0,
+      "warmupBatches": 1,
+      "sampleCount": 5,
+      "concurrency": 1,
+      "revisionBatchMs": {
+        "samples": [
+          862.0068999998693,
+          877.0201000006637,
+          896.7829000002894,
+          837.3228999998901,
+          813.5755000002973
+        ],
+        "p50": 862.0068999998693,
+        "p95": 896.7829000002894,
+        "min": 813.5755000002973,
+        "max": 896.7829000002894
+      },
+      "misattributedSamsungEventsPerSample": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "proposedBudgetMs": 3000,
+      "p95Method": "nearest-rank, 5 samples = maximum; not a production SLA"
+    }
+  },
+  "verification": {
+    "defaultPytestPassed": 181,
+    "defaultPytestSkipped": 40,
+    "optInNewsMysqlPassed": 13,
+    "existingStarletteWarnings": 1,
+    "ruffCheck": "passed",
+    "ruffFormat": "passed",
+    "wheelSdistBuild": "passed",
+    "dockerBuild": "passed"
+  },
+  "budgetResult": {
+    "batchInsertP95Below2000Ms": true,
+    "batchReplayP95Below2000Ms": true,
+    "twoSymbolRevisionP95Below3000Ms": true,
+    "sourceWritesDuringDeliveryFiveOfFive": true,
+    "sourceWritesDuringDeliveryP95Below1000Ms": true,
+    "misattributedEvents": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "limits": [
+    "Synthetic replay in the dedicated imhear_documents_test database only.",
+    "No external API calls or live news re-ingestion.",
+    "Five samples; nearest-rank p95 is the maximum, not a production SLA.",
+    "No throughput improvement claim; replay cost increased with evidence retrieval.",
+    "Existing outbox and already-published messages were not rewritten or replayed."
+  ]
+}

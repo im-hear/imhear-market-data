@@ -78,3 +78,7 @@ eventId는 `naver-news:{원문 URL 해시}:{기사 버전}:{종목}`이다.
 
 [READ COMMITTED의 문장별 읽기](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)와
 [세션별 격리 수준](https://dev.mysql.com/doc/refman/8.4/en/set-transaction.html)을 따른다.
+
+## 검증 기록
+
+[회귀·동시성·성능 전후 검증](news-search-evidence-verification.md).
