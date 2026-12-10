@@ -172,6 +172,12 @@ class NewsClient:
                         raise NewsError(
                             f"http-{response.status_code}", retryable=wait <= 30, retry_after=wait
                         )
+                    if response.status_code == 429:
+                        wait = retry_after(response.headers.get("Retry-After"))
+                        raise NewsError(
+                            "quota" if wait <= 86400 else "quota-retry-after-too-long",
+                            retry_after=wait,
+                        )
                     if response.status_code != 200:
                         raise NewsError(
                             "quota"
