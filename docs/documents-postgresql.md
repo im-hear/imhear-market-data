@@ -28,7 +28,7 @@ CREATE DATABASE imhear_documents_test OWNER imhear_documents;
 ~~~
 
 이미 초기화된 로컬 DB에서는 다시 실행하지 않는다. 테스트는 별도 이름이 _test로 끝나는 DB만 허용한다.
-이번 로컬 검증에서는 앱 역할에 superuser/createdb 권한을 부여하지 않았다.
+앱 역할은 이 DB의 소유자로 뉴스·공시 두 도메인의 DDL·DML을 수행한다. superuser/createdb/createrole 권한은 없으며 publisher별 DB 역할 분리는 이번 범위가 아니다.
 
 ## 현재 작업 트리에서 실행
 
@@ -47,12 +47,35 @@ uv run --env-file .env.documents.local python -m imhear_market_data.dart --env-f
 뉴스 정기 수집은 이관만을 이유로 켜지 않는다. publisher --once는 100개까지 발행하며 pending이 남으면 반복 실행한다.
 
 ~~~powershell
-docker compose -p imhear-data-v1 -f compose.pipeline.yaml -f compose.documents.yaml -f compose.dart.yaml --profile disclosures up --build -d postgres dart-collector dart-publisher
+docker compose --env-file .env.dart.local -p imhear-data-v1 -f compose.pipeline.yaml -f compose.documents.yaml -f compose.dart.yaml --profile disclosures up --build -d postgres dart-collector dart-publisher
 ~~~
 
-제공자 설정이 다른 폴더에 있다면 DART_ENV_FILE / NEWS_ENV_FILE, 앱 DB는 DOCUMENTS_ENV_FILE,
-DB 최초 설정은 POSTGRES_ENV_FILE에 파일 절대경로를 지정한다. compose config 출력에는 비밀값이 포함될 수 있으므로 --quiet로 검사한다.
+제공자 파일은 Compose의 `--env-file <파일>`로 읽는다. DART와 뉴스를 같이 실행하면
+`--env-file .env.dart.local --env-file .env.news.local`을 함께 지정한다. 이 파일들은 보간에만 쓰며
+서비스 env_file로 넣지 않는다. 수집기는 DART_API_KEY 또는 NAVER_NEWS_CLIENT_ID/NAVER_NEWS_CLIENT_SECRET만
+명시적으로 받는다. Publisher에는 제공자 키와 이전 MYSQL_*를 넣지 않는다.
+앱 DB 파일은 DOCUMENTS_ENV_FILE, DB 최초 설정은 POSTGRES_ENV_FILE로 절대경로를 지정할 수 있다.
+.env.documents.local에는 DOCUMENT_PG_* 앱 설정만 둔다. POSTGRES_* 관리자 설정은 DB 컨테이너만 받는다.
+실제 compose config 출력에는 비밀값이 포함될 수 있으므로 --quiet로 검사한다.
+`uv run pytest tests/test_document_compose.py`는 합성 env 파일로만 Compose를 렌더링해 주입된 키 경계를 확인한다.
 down --volumes / --remove-orphans는 사용하지 않는다.
+
+## 스키마 v2 JSON 호환 업그레이드
+
+최초 v1 이관은 JSONB로 수행했다. v2는 공시 문서·뉴스 기사·검색 스냅샷의 payload를 PostgreSQL JSON으로
+변경하고, DART Outbox TEXT의 객체 검증도 json_typeof(payload::json)으로 바꾼다. 원천 JSON 문자열의
+이스케이프된 U+0000을 제거하거나 치환하지 않고 보존하기 위한 변경이다. SQL 제목 열에 저장하는 DART report_nm의 NUL은
+파서에서 명시적으로 거부한다. JSON에만 저장하는 회사명·raw 추가 필드는 그대로 보존한다. TEXT 열은 NUL을 저장할 수 없기 때문이다.
+
+v1 SQL과 checksum은 그대로 유지한다. init은 domain/version별 checksum을 확인하고 v1 다음 v2를 적용한다.
+Worker를 정지한 뒤 위 init 두 명령을 실행하고 다시 시작한다. ALTER TYPE은 테이블 재작성과 잠금을
+동반할 수 있어 마이그레이션 트랜잭션에만 유한한 10분 statement timeout을 적용한다. commit/rollback 후
+일반 Worker의 15초 제한은 유지된다. 적용 이력은 document_schema에서 domain/version 1·2로 확인한다.
+Outbox 문자열·ID·발행 상태는 바꾸거나 재발행하지 않는다. 향후 pgvector 색인은 별도 범위다.
+
+DB 시작 시 SQLSTATE 없는 libpq 오류도 알려진 인증 거부·없는 DB/역할은 재시도하지 않는다.
+네트워크 거부·timeout·서버 중단 및 분류되지 않은 OperationalError는 기존 유한 정책(최대 3회,
+120초 창)으로 재시도한다. 원문 오류나 연결 자격 증명은 로그에 넣지 않는다.
 
 ## 기존 MySQL에서 복사
 
@@ -69,7 +92,8 @@ uv run python -m imhear_market_data.documents.migrate copy --source-env .env.new
 대상 테이블 잠금은 전체 내용 검증과 commit까지 유지한다. 백업과 원천은 삭제하지 않는다.
 실패한 COPY의 업무 데이터는 전부 rollback되며 완성된 백업은 남는다. 비어 있지 않은 대상은 덮어쓰지 않는다.
 
-- 비교: 테이블별 전체 PK 순서의 SHA256·건수·발행 상태, 다음 Outbox ID.
+- 비교: 테이블별 전체 PK 순서의 SHA256·건수·발행 상태, 다음 Outbox ID의 정확한 일치.
+  다음 ID는 MAX(id)+1과 백업 nextIdentity 중 큰 값이어야 하며 앞서거나 뒤처진 시퀀스 모두 거부한다.
 - JSON 메타데이터는 객체 기준으로 비교한다. Outbox 문자열은 재직렬화하지 않아 저장된 payload를 그대로 유지한다.
 - MySQL DATETIME은 기존 계약의 UTC로 해석하고 TIMESTAMPTZ로 저장한다. 날짜만 있는 공시는 DATE를 유지한다.
 - CHAR의 빈 문자열 패딩만 제거해 비교한다. 원래 없던 snapshot이나 종목을 새로 만들지 않는다.

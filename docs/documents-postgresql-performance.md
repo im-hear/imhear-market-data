@@ -1,5 +1,7 @@
 # PostgreSQL 이관 성능 비교 · 2026-12-10
 
+이 문서의 기존 수치는 최초 v1 JSONB 어댑터 측정이다. v2 JSON 호환 변경 후 최종 재측정은 별도 수행하며 과거 원시 표본은 보존한다.
+
 측정 도구의 동일한 합성 입력을 MySQL 저장 어댑터와 PostgreSQL 저장 어댑터에 순서대로 실행했다.
 Windows·Python 3.13.18, Docker MySQL 8.4.13 / PostgreSQL 17.12, 앱 계정, 전용 _test DB를 사용했다.
 외부 제공자·Kafka 호출은 0회다. 100건, 워밍업 1회, 측정 5회이며 p95는 nearest-rank(5개 중 최댓값)다.

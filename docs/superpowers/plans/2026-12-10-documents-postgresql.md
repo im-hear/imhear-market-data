@@ -26,11 +26,11 @@ Spec: ../../adr/2026-12-10-documents-postgresql.md
 ## 공유 인터페이스
 documents/postgres.py는 connect(), migrate_schema(db, domain, path), publish_outbox(db, sender, table, lock_name, batch_size)를 제공한다.
 connect()는 psycopg dict_row, UTC, READ COMMITTED, autocommit=False다.
-migrate_schema()는 domain version=1의 파일 checksum과 전역 advisory transaction lock을 사용한다.
+migrate_schema()는 optional version=1 인자로 domain/version별 파일 checksum과 전역 advisory transaction lock을 사용한다. v1은 보존하고 v2를 순서대로 적용한다.
 publish_outbox()는 session advisory lock으로 순서를 유지하고 ACK 후 전달 완료 표시한다.
 도메인 어댑터는 dart/postgres.py와 news/postgres.py에서 기존 클래스와 같은 메서드 이름/반환값을 제공한다.
 DDL은 각 도메인의 postgres_schema.sql, 통합 테스트는 test_dart_postgres.py/test_news_postgres.py로 분리한다.
-JSONB는 psycopg Jsonb로 쓰고 dict로 읽는다. Outbox TEXT는 기존 send(bytes) 계약을 유지한다.
+최초 v1 JSONB 이관 후, v2는 원천 JSON 호환성을 위해 PostgreSQL JSON 및 psycopg Json으로 쓰고 dict로 읽는다. Outbox TEXT는 기존 send(bytes) 계약을 유지한다.
 
 ## 검증·성능
 고정 합성 100건, 워밍업 1회·5회 표본, 저장/재생/2종목 수정·발행 중 다른 연결 저장을 비교한다.

@@ -60,8 +60,8 @@ Kafka key는 종목 코드, 이벤트 ID는 `naver-news:{원문 URL 해시}:{버
 ## Docker
 
 ```powershell
-docker compose -f compose.pipeline.yaml -f compose.documents.yaml -f compose.news.yaml --profile news run --rm news-collector python -m imhear_market_data.news init
-docker compose -f compose.pipeline.yaml -f compose.documents.yaml -f compose.news.yaml --profile news up --build -d news-collector news-publisher
+docker compose --env-file .env.news.local -f compose.pipeline.yaml -f compose.documents.yaml -f compose.news.yaml --profile news run --rm news-collector python -m imhear_market_data.news init
+docker compose --env-file .env.news.local -f compose.pipeline.yaml -f compose.documents.yaml -f compose.news.yaml --profile news up --build -d news-collector news-publisher
 ```
 
 기존 시세 서비스나 Docker 데이터 경로를 바꾸지 않는다. 뉴스 Worker만 `on-failure:3`으로 제한 재시작한다. 실행 예시의 대상 JSON 마운트를 실제 대상 파일로 교체할 수 있다.

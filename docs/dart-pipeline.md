@@ -76,12 +76,12 @@ uv run --env-file .env.documents.local python -m imhear_market_data.dart --env-f
 HTTP timeout/5xx 등은 제한된 재시도 후 지수 간격으로 다시 실행한다. 등록되지 않은 키·IP 거부·일일 한도 등은 명시적인 실패 코드로 종료한다. 응답 본문·키가 들어간 요청 URL·traceback을 출력하지 않는다. 제한된 요청/응답 크기와 redirect 금지를 적용한다.
 
 ```powershell
-docker compose -f compose.pipeline.yaml -f compose.documents.yaml -f compose.dart.yaml --profile disclosures run --rm dart-collector python -m imhear_market_data.dart init
-docker compose -f compose.pipeline.yaml -f compose.documents.yaml -f compose.dart.yaml --profile disclosures up --build -d dart-collector dart-publisher
-docker compose -f compose.pipeline.yaml -f compose.documents.yaml -f compose.dart.yaml --profile disclosures logs --tail 30 dart-collector dart-publisher
+docker compose --env-file .env.dart.local -f compose.pipeline.yaml -f compose.documents.yaml -f compose.dart.yaml --profile disclosures run --rm dart-collector python -m imhear_market_data.dart init
+docker compose --env-file .env.dart.local -f compose.pipeline.yaml -f compose.documents.yaml -f compose.dart.yaml --profile disclosures up --build -d dart-collector dart-publisher
+docker compose --env-file .env.dart.local -f compose.pipeline.yaml -f compose.documents.yaml -f compose.dart.yaml --profile disclosures logs --tail 30 dart-collector dart-publisher
 ```
 
-기존 Docker 저장 위치를 바꾸지 않는다. 각 Worker는 `on-failure:3`으로 비정상 종료에 한해 제한적으로 재시작한다. 키·한도 오류를 무한 재시작해 숨기지 않는다. 두 Worker가 중지돼도 커밋된 MySQL 원천·Outbox는 보존된다.
+기존 Docker 저장 위치를 바꾸지 않는다. 각 Worker는 `on-failure:3`으로 비정상 종료에 한해 제한적으로 재시작한다. 키·한도 오류를 무한 재시작해 숨기지 않는다. 두 Worker가 중지돼도 커밋된 PostgreSQL 원천·Outbox는 보존된다.
 
 ## 검증
 

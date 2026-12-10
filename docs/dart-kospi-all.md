@@ -44,8 +44,8 @@
 검증 후 기존 MySQL·Kafka에 연결한 `dart-collector`, `dart-publisher`를 Docker Compose로 실행했다. 첫 수집과 Outbox 전달 완료, 두 컨테이너 running·재시작 0회를 확인했다. 장기간 연속 운영·PC 절전/네트워크 장애 복구는 이번 확인에 포함하지 않는다. Docker의 기존 `on-failure:3` 정책을 유지한다.
 
 ```powershell
-docker compose -f compose.pipeline.yaml -f compose.dart.yaml --profile disclosures logs --tail 20 dart-collector dart-publisher
-docker compose -f compose.pipeline.yaml -f compose.dart.yaml --profile disclosures stop dart-collector dart-publisher
+docker compose --env-file .env.dart.local -f compose.pipeline.yaml -f compose.documents.yaml -f compose.dart.yaml --profile disclosures logs --tail 20 dart-collector dart-publisher
+docker compose --env-file .env.dart.local -f compose.pipeline.yaml -f compose.documents.yaml -f compose.dart.yaml --profile disclosures stop dart-collector dart-publisher
 ```
 
 Worker를 중지해도 기존 DB·Outbox는 보존된다. 전체 수집 이전 소스로 되돌리려면 해당 커밋의 이미지를 다시 빌드·기동한다. checkpoint 키가 달라 기존 완료 기록을 덮어쓰지 않는다.

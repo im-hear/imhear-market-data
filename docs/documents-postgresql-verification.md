@@ -18,7 +18,7 @@
 | naver_news_budget | 3 |
 
 10개 테이블의 PK 정렬 전체 내용 SHA256·건수·발행 상태를 대조했다.
-Outbox는 본문 문자열을 그대로 복사했다. JSONB 메타데이터는 객체 기준, 날짜/시각은 DATE/UTC 기준으로 비교했다.
+최초 v1 이관에서 Outbox는 본문 문자열을 그대로 복사했다. 당시 JSONB 메타데이터는 객체 기준, 날짜/시각은 DATE/UTC 기준으로 비교했다.
 뉴스의 기존 검색 스냅샷 누락 7개도 원천과 동일하게 보존했다. 이관에서 새로 생긴 누락이 아니며 근거를 추측해 채우지 않았다.
 해당 과거 기사를 후속 수정할 때는 원래 검색 근거를 재확보해야 한다.
 
@@ -29,7 +29,10 @@ Outbox는 본문 문자열을 그대로 복사했다. JSONB 메타데이터는 �
 - 첫 COPY는 기본 15초 제한으로 중단됐고 대상 10개 테이블이 모두 0건으로 rollback된 것을 확인했다.
 - 대량 이관 트랜잭션에만 10분 제한을 적용하고 완성된 백업에서 다시 복구해 전체 검증을 통과했다.
 - 다음 이벤트 번호는 전환 직전 공시 707, 뉴스 141529로 원본과 일치했다.
-  MySQL information_schema의 캐시된 통계가 오래될 수 있어 도구는 통계 만료를 0으로 설정하고 MAX(id)+1도 함께 검증한다.
+  원래 백업 manifest의 DART nextIdentity=627은 캐시된 값이며 원본 증거를 수정하지 않았다.
+  실제 MAX(id)+1=707이므로 복구·대조에 적용한 유효 다음 ID는 max(627,707)=707이다.
+  통계 만료를 0으로 설정해 새로 읽은 MySQL 다음 ID도 707이었다. 현재 도구는 MAX(id)+1을 함께 검사하고
+  대상 시퀀스가 유효 다음 ID와 정확히 같은지 검증한다. rollback된 INSERT/nextval로 앞선 경우도 불일치다.
 - 기존 발행 완료 상태를 유지했다. 전환 직후 news publish --once는 published=0이었다.
 - 공시 PostgreSQL collector를 300초 주기로 재개했다. 첫 실행은 7페이지·540개 관측·변경 10건, 4,474ms였다.
 - 새 공시 10건이 PostgreSQL에 저장·발행된 뒤 공시 714건/Outbox 716건이며 두 도메인 pending=0을 확인했다.
@@ -47,3 +50,12 @@ Windows와 Linux Docker 전체 회귀가 각각 262 passed / 21 skipped. 스킵�
 [성능 비교](documents-postgresql-performance.md), [실행·DataGrip·복구 안내](documents-postgresql.md)를 참고한다.
 
 공시 첨부·기사 본문·AI 요약·pgvector/RAG·알림 Consumer·AWS 공용 DB는 이번 범위가 아니다.
+
+
+## v2 호환 보완과 원본 증거
+
+위 복사·운영·성능 수치는 최초 JSONB v1 전환 당시 기록이다. v2는 세 payload 열을 JSON으로 바꿔
+알 수 없는 raw 필드의 U+0000 문자열까지 보존하며 Outbox TEXT 직렬화는 유지한다. v1 SQL/checksum,
+기존 공개 증거 파일은 수정하지 않는다. v1→v2 데이터 보존·재실행·버전별 checksum·DDL 제한과
+DART/뉴스 NUL 저장·발행, MySQL→PostgreSQL 복사/rollback/백업 복구는 전용 *_test DB 회귀로 확인한다.
+실제 업무 DB의 v2 적용·재시작·최종 성능 재측정 결과는 적용 후 별도로 기록한다.
