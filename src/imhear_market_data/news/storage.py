@@ -6,7 +6,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from pymysql.constants import SERVER_STATUS
+
 from imhear_market_data.news.client import NewsError, target
+from imhear_market_data.news.events import article_payload, revision_event
 
 TOPIC = "imhear.news.naver.v1"
 
@@ -41,7 +44,16 @@ def migrate(db):
 
 class NewsStore:
     def __init__(self, db):
+        # SELECT may leave PyMySQL's connection status cached; ping refreshes it
+        # without committing an existing transaction or reconnecting.
+        db.ping(reconnect=False)
+        if db.server_status & SERVER_STATUS.SERVER_STATUS_IN_TRANS:
+            raise ValueError("NewsStore requires an idle, dedicated connection")
         self.db = db
+        # Each article is serialized by its row lock; association reads must see
+        # commits made after earlier articles in the same page transaction.
+        with db.cursor() as cur:
+            cur.execute("SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED")
 
     def reserve_request(self, app_id: str, limit: int):
         if not 1 <= limit <= 25000:
@@ -83,7 +95,17 @@ class NewsStore:
                     now = doc.collected_at.astimezone(UTC).replace(tzinfo=None)
                     snapshot = {**doc.payload(), "searchQuery": query}
                     snapshot_json = json.dumps(snapshot, ensure_ascii=False)
-                    payload = snapshot_json
+                    payload = json.dumps(
+                        article_payload(
+                            snapshot,
+                            {
+                                "symbol": symbol,
+                                "searchQuery": query,
+                                "collectedAt": snapshot["collectedAt"],
+                            },
+                        ),
+                        ensure_ascii=False,
+                    )
                     cur.execute(
                         "INSERT INTO naver_news_documents VALUES (%s,%s,%s,1,%s,%s,%s,%s) "
                         "ON DUPLICATE KEY UPDATE document_id=document_id",
@@ -141,26 +163,31 @@ class NewsStore:
                         "VALUES(payload),payload),collected_at=GREATEST(collected_at,VALUES(collected_at))",
                         (doc.identity, symbol, query_hash, now, snapshot_json),
                     )
-                    if updated:
-                        cur.execute(
-                            "SELECT DISTINCT symbol FROM naver_news_symbols "
-                            "WHERE document_id=%s ORDER BY symbol",
-                            (doc.identity,),
-                        )
-                        symbols = [r["symbol"] for r in cur.fetchall()]
-                    else:
-                        symbols = [symbol]
+                    cur.execute(
+                        "SELECT s.symbol,s.query_hash,s.search_query,n.collected_at,n.payload "
+                        "FROM naver_news_symbols s LEFT JOIN naver_news_search_snapshots n "
+                        "ON n.document_id=s.document_id AND n.symbol=s.symbol "
+                        "AND n.query_hash=s.query_hash "
+                        "WHERE s.document_id=%s ORDER BY s.symbol,s.query_hash",
+                        (doc.identity,),
+                    )
+                    by_symbol = {}
+                    for row in cur.fetchall():
+                        if row["payload"] is None:
+                            raise ValueError("News association snapshot missing")
+                        row["snapshot"] = json.loads(row["payload"])
+                        by_symbol.setdefault(row["symbol"], []).append(row)
+                    symbols = sorted(by_symbol) if updated else [symbol]
+                    article = json.loads(payload)
                     for matched in symbols:
-                        event = json.loads(
-                            snapshot_json if now >= current["last_collected_at"] else payload
-                        )
-                        event_id = f"naver-news:{doc.identity}:{revision}:{matched}"
-                        event.update(
-                            eventId=event_id,
-                            version=revision,
+                        event = revision_event(
+                            article,
+                            by_symbol.get(matched, []),
+                            identity=doc.identity,
+                            revision=revision,
                             symbol=matched,
-                            association="configured-search-query",
                         )
+                        event_id = event["eventId"]
                         cur.execute(
                             "INSERT INTO naver_news_outbox "
                             "(event_id,partition_key,payload,created_at) "

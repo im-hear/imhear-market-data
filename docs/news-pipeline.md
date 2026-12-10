@@ -30,6 +30,8 @@ uv run python -m imhear_market_data.news --env-file .env.news.local publish --cr
 
 ## 저장 계약
 
+[뉴스 이벤트 필드·검색 근거·호환 계약](news-event-contract.md)을 소비자 구현 기준으로 사용한다.
+
 | 테이블 | 내용 |
 | --- | --- |
 | `naver_news_documents` | 원문 URL 해시별 최신 제목·시각·출처 메타데이터와 버전 |
