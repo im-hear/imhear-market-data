@@ -13,14 +13,14 @@ Spec: ../../adr/2026-12-10-documents-postgresql.md
 - 증거에 비밀값을 출력하지 않음
 
 ## 작업
-- [ ] 공통 연결·PostgreSQL 이미지·psycopg·버전 마이그레이션·잠금/발행 도구와 오류 분류 준비
-- [ ] 뉴스 PostgreSQL 어댑터·스키마·실제 DB 회귀(복수 검색어/역순/수정/동시성/예산/rollback) 구현
-- [ ] 공시 PostgreSQL 어댑터·스키마·실제 DB 회귀(버전/정정/기업 매핑/checkpoint/rollback/발행) 구현
-- [ ] CLI·Compose·환경 예시·CI 연결 및 소비 계약/공통 지침 갱신
-- [ ] 백업·원천 읽기 잠금·복사·내용 해시 대조·시퀀스 복구 도구와 실패/재실행 검사
-- [ ] 전체 테스트·실제 PostgreSQL·전후 성능·패키지·이미지 검증
-- [ ] 기존 DART Worker 정지 → 백업·이관·검증 → PostgreSQL DART 5분 재개
-- [ ] 뉴스는 기존처럼 일회성 적재 상태 유지, PostgreSQL publisher의 pending 상태 검증
+- [x] 공통 연결·PostgreSQL 이미지·psycopg·버전 마이그레이션·잠금/발행 도구와 오류 분류 준비
+- [x] 뉴스 PostgreSQL 어댑터·스키마·실제 DB 회귀(복수 검색어/역순/수정/동시성/예산/rollback) 구현
+- [x] 공시 PostgreSQL 어댑터·스키마·실제 DB 회귀(버전/정정/기업 매핑/checkpoint/rollback/발행) 구현
+- [x] CLI·Compose·환경 예시·CI 연결 및 소비 계약/공통 지침 갱신
+- [x] 백업·원천 읽기 잠금·복사·내용 해시 대조·시퀀스 복구 도구와 실패/재실행 검사
+- [x] 전체 테스트·실제 PostgreSQL·전후 성능·패키지·이미지 검증
+- [x] 기존 DART Worker 정지 → 백업·이관·검증 → PostgreSQL DART 5분 재개
+- [x] 뉴스는 기존처럼 일회성 적재 상태 유지, PostgreSQL publisher의 pending 상태 검증
 - [ ] 문서·DataGrip 연결 안내·실연동 증거·커밋·develop 대상 PR 정리
 
 ## 공유 인터페이스

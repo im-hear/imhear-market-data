@@ -1,11 +1,13 @@
 # 네이버 뉴스 파이프라인 · #36
 
+현재 뉴스·공시 저장은 [PostgreSQL 실행·이관 안내](documents-postgresql.md)를 따른다. 아래 과거 적재 기록은 당시 환경의 결과다.
+
 키움 시세와 DART 공시로부터 독립된 수집·저장·발행 Worker다. 최초 develop `f4a4193`에서 분기했으며, 2026-12-09 공시 PR #39가 병합된 develop `bbb6ee7`과 동기화했다. 뉴스 실행은 DART Worker의 기동에 의존하지 않는다.
 
 ```text
 NAVER API HUB /search/v1/news (날짜순)
     → 응답·링크·시간 검증 / 제공 요약과 기사 본문 구분
-    → MySQL 기사·종목/검색어 연결·검색 원본·Outbox
+    → PostgreSQL 기사·종목/검색어 연결·검색 원본·Outbox
     → 별도 Publisher → imhear.news.naver.v1
 ```
 
@@ -19,14 +21,14 @@ NAVER API HUB /search/v1/news (날짜순)
 
 ```powershell
 uv sync --frozen
-uv run python -m imhear_market_data.news --env-file .env.news.local init
-uv run python -m imhear_market_data.news --env-file .env.news.local collect --targets config/news-targets.example.json --max-pages 1 --once
-uv run python -m imhear_market_data.news --env-file .env.news.local publish --create-topic --once
+uv run --env-file .env.documents.local python -m imhear_market_data.news --env-file .env.news.local init
+uv run --env-file .env.documents.local python -m imhear_market_data.news --env-file .env.news.local collect --targets config/news-targets.example.json --max-pages 1 --once
+uv run --env-file .env.documents.local python -m imhear_market_data.news --env-file .env.news.local publish --create-topic --once
 ```
 
 `--once`를 생략하면 수집은 기본 300초, 발행은 5초 간격으로 반복한다. `publish --once`는 최대 100개 미전달 이벤트 한 묶음을 처리한다. 뉴스 대상은 명시한 종목 코드와 검색어 목록이며 예시 파일에는 삼성전자·SK하이닉스가 있다. 검색어가 잘못 지정된 종목을 코드만으로 자동 보정하지 않는다.
 
-수집 기본값은 앞선 48시간, 페이지당 100개·최대 10페이지, 하루 1,000회 요청 예산이다. `--lookback-hours`, `--max-pages`, `--daily-budget`, `--interval`로 조절한다. 하루 예산은 자격 증명의 ID 해시와 한국 날짜를 기준으로 MySQL에서 원자적으로 예약하므로 재시작·동시 실행으로 초기화되지 않는다. 재시도도 호출 예산을 소비한다. 네트워크 전송 직전 중단되면 사용량을 보수적으로 더 셀 수 있다. 이 예산은 이 Worker들의 호출에만 적용되며 다른 서비스의 사용량은 공급자의 전체 한도와 별개로 확인해야 한다.
+수집 기본값은 앞선 48시간, 페이지당 100개·최대 10페이지, 하루 1,000회 요청 예산이다. `--lookback-hours`, `--max-pages`, `--daily-budget`, `--interval`로 조절한다. 하루 예산은 자격 증명의 ID 해시와 한국 날짜를 기준으로 PostgreSQL에서 원자적으로 예약하므로 재시작·동시 실행으로 초기화되지 않는다. 재시도도 호출 예산을 소비한다. 네트워크 전송 직전 중단되면 사용량을 보수적으로 더 셀 수 있다. 이 예산은 이 Worker들의 호출에만 적용되며 다른 서비스의 사용량은 공급자의 전체 한도와 별개로 확인해야 한다.
 
 ## 저장 계약
 
@@ -58,8 +60,8 @@ Kafka key는 종목 코드, 이벤트 ID는 `naver-news:{원문 URL 해시}:{버
 ## Docker
 
 ```powershell
-docker compose -f compose.pipeline.yaml -f compose.news.yaml --profile news run --rm news-collector python -m imhear_market_data.news init
-docker compose -f compose.pipeline.yaml -f compose.news.yaml --profile news up --build -d news-collector news-publisher
+docker compose -f compose.pipeline.yaml -f compose.documents.yaml -f compose.news.yaml --profile news run --rm news-collector python -m imhear_market_data.news init
+docker compose -f compose.pipeline.yaml -f compose.documents.yaml -f compose.news.yaml --profile news up --build -d news-collector news-publisher
 ```
 
 기존 시세 서비스나 Docker 데이터 경로를 바꾸지 않는다. 뉴스 Worker만 `on-failure:3`으로 제한 재시작한다. 실행 예시의 대상 JSON 마운트를 실제 대상 파일로 교체할 수 있다.

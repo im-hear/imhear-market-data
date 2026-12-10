@@ -1,0 +1,59 @@
+{
+  "status": "verified",
+  "tables": {
+    "dart_disclosures": {
+      "rows": 704,
+      "sha256": "31314c4a8c0f9ddacac0093b309b2de7c1607f184b86edf5513209cd0139561f",
+      "fileSha256": "d87a32aceab701b90e6d327ecdfbef71e5a8329a5217f42c16e14f6af22830f3"
+    },
+    "dart_outbox": {
+      "rows": 706,
+      "sha256": "8338017e30be67e7a3b81ac6b7ec99c3e7eb71685b38af932b193078e3841f82",
+      "nextIdentity": 627,
+      "pending": 0,
+      "fileSha256": "1ca1546394d8756fe574309915eed8624432a09c162eedbf378b2cf9173f7adb"
+    },
+    "dart_checkpoints": {
+      "rows": 3,
+      "sha256": "53ffd713f019a254459b2c74cfe13f3e4b3f1389c950567a0047c8329d7ebde3",
+      "fileSha256": "28ae292c7ccbf5349ade5c533e433e1d0bd6158757774c09952df5bc7d2c6478"
+    },
+    "dart_corporations": {
+      "rows": 120172,
+      "sha256": "427962260baa0ad82cdd532b4eefa6cabd219d4a984dc7f8cace2c2483d5fb9c",
+      "fileSha256": "dbe618345e735c54847f0ffa461c4b44d13d1bb683e96b44ab1e84ff01c6ab45"
+    },
+    "naver_news_documents": {
+      "rows": 77790,
+      "sha256": "eb7ea2bf7ed14b6ed3b60fd9ca1801e8db04536d8c6d0408fa805fbf75a58c5c",
+      "fileSha256": "0d784107c1a6ea95f291243d516a4262cfb9e5b78cc9211a0810ff02f846b05e"
+    },
+    "naver_news_symbols": {
+      "rows": 138477,
+      "sha256": "97e7f6a9c0b1482fb46c1a4e88f6af0a57c6f83f2bb1d10adb6673228dccdc55",
+      "fileSha256": "8e6fed78056fedbf8a82be94bca02a0d18d3c9b3447a265260198689b215817c"
+    },
+    "naver_news_search_snapshots": {
+      "rows": 138470,
+      "sha256": "909211ce91278565d971b0c6fc6a0ac0547d361e7f290ec4de7122b0f90b8665",
+      "fileSha256": "10ac99074897ac804317161045cf0159e99eb2ec6dc32150b104a42846c12e97"
+    },
+    "naver_news_outbox": {
+      "rows": 138721,
+      "sha256": "9643a9d76ca135af986373b8557fc7a6608b8adcca06f6495e4b304659d01c05",
+      "nextIdentity": 141529,
+      "pending": 0,
+      "fileSha256": "372cbc35603dab74a937f0fb50ba310e5df7d6bff0fa67381b95e9f8aede4b36"
+    },
+    "naver_news_checkpoints": {
+      "rows": 827,
+      "sha256": "757fb77991b84d61ef8d1e33c5b79410346ae096ccebee7d7a2cab6e414e691a",
+      "fileSha256": "b3df41a5206f126b1975fbe9a8b5e6d34aada6816224b5fe9012a3e33d4b6d93"
+    },
+    "naver_news_budget": {
+      "rows": 3,
+      "sha256": "a8cad3ef8ea92b78d758cfa360087ad9f5cce18f601f49dbc82cc234a08be264",
+      "fileSha256": "1db663369554f321fb5fe5bf76e902dd3f7d9f3fcc1d614989a102f947b78b4d"
+    }
+  }
+}

@@ -1,11 +1,13 @@
 # DART 공시 파이프라인 · #35
 
+현재 뉴스·공시 저장은 [PostgreSQL 실행·이관 안내](documents-postgresql.md)를 따른다. 아래 과거 적재 기록은 당시 환경의 결과다.
+
 최신 키움 develop을 기준으로 별도 구현했다. 시세 수집·FastAPI 기동과 독립된 명령으로 실행한다.
 
 ```text
 OpenDART list.json / corpCode.xml
     → 검증·회사/종목 코드 보존
-    → MySQL 문서 + 버전별 Outbox (같은 트랜잭션)
+    → PostgreSQL 문서 + 버전별 Outbox (같은 트랜잭션)
     → 별도 Publisher → imhear.disclosures.dart.v1
                          ├ 알림 Consumer (후속)
                          └ 문서 색인 Worker (후속)
@@ -18,10 +20,10 @@ OpenDART list.json / corpCode.xml
 
 ```powershell
 uv sync --frozen
-uv run python -m imhear_market_data.dart --env-file .env.dart.local init
-uv run python -m imhear_market_data.dart --env-file .env.dart.local sync-corporations
-uv run python -m imhear_market_data.dart --env-file .env.dart.local collect --corp-code 00126380 --start 2026-12-07 --end 2026-12-07 --once
-uv run python -m imhear_market_data.dart --env-file .env.dart.local publish --create-topic --once
+uv run --env-file .env.documents.local python -m imhear_market_data.dart --env-file .env.dart.local init
+uv run --env-file .env.documents.local python -m imhear_market_data.dart --env-file .env.dart.local sync-corporations
+uv run --env-file .env.documents.local python -m imhear_market_data.dart --env-file .env.dart.local collect --corp-code 00126380 --start 2026-12-07 --end 2026-12-07 --once
+uv run --env-file .env.documents.local python -m imhear_market_data.dart --env-file .env.dart.local publish --create-topic --once
 ```
 
 - `init`: DART 전용 테이블과 적용 checksum을 확인한다. 기존 시세 테이블은 변경하지 않는다.
@@ -29,7 +31,7 @@ uv run python -m imhear_market_data.dart --env-file .env.dart.local publish --cr
 - `collect`: 기본 대상은 **코스피 전체 공시 메타데이터**다. `--once`를 생략하면 수집 완료 후 **300초(5분)** 대기하고 한국 날짜 기준 오늘과 앞선 2일을 재조회한다. 명시 날짜 백필은 `--once`로 실행한다.
 - `publish`: `--once`를 생략하면 5초 간격으로 미전달 Outbox를 전송한다. Kafka 확인 응답 후에만 전달 완료로 표시한다.
 
-MySQL은 원천 저장이며 Redis·PostgreSQL·LLM에 직접 쓰지 않는다. 뉴스 수집은 별도 이슈 #36이다.
+공시 원천과 Outbox는 PostgreSQL에 저장하며 Redis·LLM에 직접 쓰지 않는다. 뉴스 수집은 별도 이슈 #36이다.
 
 ## 기본 대상 · 코스피 전체
 
@@ -41,9 +43,9 @@ MySQL은 원천 저장이며 Redis·PostgreSQL·LLM에 직접 쓰지 않는다. 
 
 ```powershell
 # 기본 코스피 전체 · 5분 대기. --corp-code는 특정 코스피 기업으로 좁힌다.
-uv run python -m imhear_market_data.dart --env-file .env.dart.local collect
+uv run --env-file .env.documents.local python -m imhear_market_data.dart --env-file .env.dart.local collect
 # 운영 목록을 별도로 관리할 때
-uv run python -m imhear_market_data.dart --env-file .env.dart.local collect --targets config/my-dart-targets.json
+uv run --env-file .env.documents.local python -m imhear_market_data.dart --env-file .env.dart.local collect --targets config/my-dart-targets.json
 ```
 
 기존 `dart:all`·개별 회사·대상 목록별 checkpoint는 보존한다. 코스피 전체는 `dart:kospi:all:all`, 개별 회사 조건은 `dart:kospi:all:{회사코드}`로 완료 기록을 분리한다. 목록 지정 시 기존 종목 집합 해시를 사용하며 순서는 해시에 영향을 주지 않는다. 범위를 확대해도 기본 조회 기간 밖의 과거 공시가 자동 백필되지는 않으므로 필요한 기간을 `--start/--end --once`로 지정한다. 기존 저장 공시를 삭제하지 않는다.
@@ -74,9 +76,9 @@ uv run python -m imhear_market_data.dart --env-file .env.dart.local collect --ta
 HTTP timeout/5xx 등은 제한된 재시도 후 지수 간격으로 다시 실행한다. 등록되지 않은 키·IP 거부·일일 한도 등은 명시적인 실패 코드로 종료한다. 응답 본문·키가 들어간 요청 URL·traceback을 출력하지 않는다. 제한된 요청/응답 크기와 redirect 금지를 적용한다.
 
 ```powershell
-docker compose -f compose.pipeline.yaml -f compose.dart.yaml --profile disclosures run --rm dart-collector python -m imhear_market_data.dart init
-docker compose -f compose.pipeline.yaml -f compose.dart.yaml --profile disclosures up --build -d dart-collector dart-publisher
-docker compose -f compose.pipeline.yaml -f compose.dart.yaml --profile disclosures logs --tail 30 dart-collector dart-publisher
+docker compose -f compose.pipeline.yaml -f compose.documents.yaml -f compose.dart.yaml --profile disclosures run --rm dart-collector python -m imhear_market_data.dart init
+docker compose -f compose.pipeline.yaml -f compose.documents.yaml -f compose.dart.yaml --profile disclosures up --build -d dart-collector dart-publisher
+docker compose -f compose.pipeline.yaml -f compose.documents.yaml -f compose.dart.yaml --profile disclosures logs --tail 30 dart-collector dart-publisher
 ```
 
 기존 Docker 저장 위치를 바꾸지 않는다. 각 Worker는 `on-failure:3`으로 비정상 종료에 한해 제한적으로 재시작한다. 키·한도 오류를 무한 재시작해 숨기지 않는다. 두 Worker가 중지돼도 커밋된 MySQL 원천·Outbox는 보존된다.

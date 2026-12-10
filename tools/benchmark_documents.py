@@ -1,5 +1,6 @@
 """Local replay only. Compare immutable Git sources using a dedicated *_test database."""
 
+import importlib
 import json
 import os
 import statistics
@@ -22,13 +23,29 @@ for key, value in dotenv_values(
 os.environ["MYSQL_DATABASE"] = "imhear_documents_test"
 assert os.environ["MYSQL_DATABASE"].endswith("_test")
 
-from imhear_market_data.storage import connect  # noqa: E402
+
+engine = os.getenv("DOCUMENTS_DB_ENGINE", "mysql")
+if engine not in {"mysql", "postgres"}:
+    raise ValueError("Unsupported benchmark engine")
+if engine == "postgres":
+    for key, value in dotenv_values(os.environ["DOCUMENT_PG_ENV_FILE"]).items():
+        if key.startswith("DOCUMENT_PG_") and value is not None:
+            os.environ[key] = value
+    os.environ["DOCUMENT_PG_DATABASE"] = "imhear_documents_restore_test"
+module = importlib.import_module(
+    "imhear_market_data." + provider + (".postgres" if engine == "postgres" else ".storage")
+)
+Store = getattr(module, "DartStore" if provider == "dart" else "NewsStore")
+migrate = module.migrate
+connect = importlib.import_module(
+    "imhear_market_data.documents.postgres"
+    if engine == "postgres"
+    else "imhear_market_data.storage"
+).connect
 
 now = datetime(2026, 12, 8, tzinfo=UTC)
 if provider == "dart":
     from imhear_market_data.dart.client import Disclosure, Document
-    from imhear_market_data.dart.storage import DartStore as Store
-    from imhear_market_data.dart.storage import migrate
 
     tables = ["dart_outbox", "dart_disclosures", "dart_checkpoints", "dart_corporations"]
 
@@ -47,8 +64,6 @@ if provider == "dart":
         return store.save_page(documents)
 else:
     from imhear_market_data.news.client import Document
-    from imhear_market_data.news.storage import NewsStore as Store
-    from imhear_market_data.news.storage import migrate
 
     tables = [
         "naver_news_outbox",
@@ -122,7 +137,12 @@ try:
         other = connect()
         try:
             with other.cursor() as cursor:
-                cursor.execute("SET SESSION innodb_lock_wait_timeout=1")
+                cursor.execute(
+                    "SET lock_timeout='1s'"
+                    if engine == "postgres"
+                    else "SET SESSION innodb_lock_wait_timeout=1"
+                )
+            other.commit()
 
             class Sender:
                 def __init__(self, connection):
@@ -134,7 +154,9 @@ try:
                         save(Store(self.connection), [document(901)])
                         blocked.append(False)
                     except Exception as error:
-                        if not getattr(error, "args", None) or error.args[0] != 1205:
+                        if getattr(error, "sqlstate", None) != "55P03" and (
+                            not getattr(error, "args", None) or error.args[0] != 1205
+                        ):
                             raise
                         blocked.append(True)
                     finally:
@@ -146,7 +168,8 @@ try:
     result = {
         "provider": provider,
         "revision": revision,
-        "environment": "Windows + Docker MySQL " + mysql_version,
+        "environment": "Windows + Docker " + engine + " " + mysql_version,
+        "databaseEngine": engine,
         "input": "synthetic, no external requests",
         "concurrency": 2,
         "warmupBatches": 1,
