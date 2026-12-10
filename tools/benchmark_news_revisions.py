@@ -1,6 +1,7 @@
-"""Synthetic, isolated MySQL replay; never calls news providers or Kafka."""
+"""Synthetic, isolated MySQL/PostgreSQL replay; never calls news providers or Kafka."""
 
 import argparse
+import importlib
 import json
 import os
 import statistics
@@ -24,8 +25,24 @@ os.environ["MYSQL_DATABASE"] = "imhear_documents_test"
 sys.path.insert(0, str(args.source.resolve() / "src"))
 
 from imhear_market_data.news.client import Document  # noqa: E402
-from imhear_market_data.news.storage import NewsStore, migrate  # noqa: E402
-from imhear_market_data.storage import connect  # noqa: E402
+
+engine = os.getenv("DOCUMENTS_DB_ENGINE", "mysql")
+if engine not in {"mysql", "postgres"}:
+    raise ValueError("Unsupported benchmark engine")
+if engine == "postgres":
+    for key, value in dotenv_values(os.environ["DOCUMENT_PG_ENV_FILE"]).items():
+        if key.startswith("DOCUMENT_PG_") and value is not None:
+            os.environ[key] = value
+    os.environ["DOCUMENT_PG_DATABASE"] = "imhear_documents_restore_test"
+module = importlib.import_module(
+    "imhear_market_data.news." + ("postgres" if engine == "postgres" else "storage")
+)
+NewsStore, migrate = module.NewsStore, module.migrate
+connect = importlib.import_module(
+    "imhear_market_data.documents.postgres"
+    if engine == "postgres"
+    else "imhear_market_data.storage"
+).connect
 
 db = connect()
 migrate(db)
@@ -91,7 +108,8 @@ try:
             mismatches.append(wrong)
     evidence = {
         "revision": args.revision,
-        "environment": "Windows, Python 3.13, Docker MySQL " + mysql_version,
+        "environment": "Windows, Python 3.13, Docker " + engine + " " + mysql_version,
+        "databaseEngine": engine,
         "input": "synthetic, 100 articles, two symbols, one query per symbol",
         "externalRequests": 0,
         "warmupBatches": 1,

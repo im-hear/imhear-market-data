@@ -310,3 +310,8 @@ def test_cli_keeps_admin_alive_until_topic_futures_finish(monkeypatch):
     monkeypatch.setattr(cli, "connect", DB)
     monkeypatch.setattr(cli, "DartStore", Sink)
     assert cli.main(["publish", "--create-topic", "--once"]) == 0
+
+
+def test_known_text_field_rejects_nul_at_parser_boundary():
+    with pytest.raises(ValueError):
+        document(report_nm="before\x00after")

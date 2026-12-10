@@ -11,10 +11,10 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from imhear_market_data.core.document_worker import RunContext
+from imhear_market_data.documents.postgres import connect
 from imhear_market_data.news.client import NewsClient, NewsError, target
-from imhear_market_data.news.storage import TOPIC, NewsStore, migrate
+from imhear_market_data.news.postgres import TOPIC, NewsStore, migrate
 from imhear_market_data.news.worker import collect
-from imhear_market_data.storage import connect
 
 
 def read_targets(path):

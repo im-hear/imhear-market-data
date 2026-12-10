@@ -4,6 +4,7 @@ import importlib
 import json
 from pathlib import Path
 
+import psycopg
 import pytest
 from pymysql import OperationalError
 
@@ -149,3 +150,29 @@ def test_retry_window_prevents_rescheduling_after_prolonged_failure(cli, monkeyp
     monkeypatch.setattr(module, "connect", connect)
     assert module.main(["publish"]) == 2
     assert len(sleeps) == 1
+
+
+@pytest.mark.parametrize(
+    ("error", "expected_attempts", "code"),
+    [
+        (psycopg.errors.InvalidPassword("private-token"), 1, "DB_ACCESS_DENIED"),
+        (psycopg.OperationalError("private-host"), 4, "DB_UNAVAILABLE"),
+    ],
+)
+def test_postgres_cli_retries_are_finite_and_logs_are_sanitized(
+    cli, monkeypatch, capsys, error, expected_attempts, code
+):
+    module, provider, sleeps = cli
+    attempts = []
+
+    def connect():
+        attempts.append(1)
+        raise error
+
+    monkeypatch.setattr(module, "connect", connect)
+    assert module.main(["publish"]) == 2
+    assert len(attempts) == expected_attempts
+    assert len(sleeps) == expected_attempts - 1
+    result = capsys.readouterr()
+    assert "private" not in result.err + result.out
+    assert json.loads(result.err.splitlines()[-1])["code"] == code

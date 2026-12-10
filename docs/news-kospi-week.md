@@ -2,6 +2,8 @@
 
 2026-12-10 요청에 따라 키움 종목 목록과 DART 기업 마스터를 대조해 기업명 검색 대상을 확장했다. 코스피 일반 기업 803곳과 리츠·인프라 회사 24곳, 총 827곳이다. ETF·ETN·우선주 중복은 기업 뉴스 대상에서 제외한다. 코스닥은 포함하지 않는다.
 
+현재 실행·조회는 [PostgreSQL 운영 안내](documents-postgresql.md)를 따른다. 아래 날짜가 있는 적재·성능 수치는 당시 MySQL 검증 기록이다.
+
 ## 대상과 조회 범위
 
 - [827개 기업 목록](../config/news-kospi-targets.json)은 2026-12-10 현재 목록의 운영 snapshot이다. 시장 변경·신규 상장은 다음 실행 전에 다시 점검한다.
@@ -9,15 +11,15 @@
 - 기업별 표시 종목명으로 뉴스 검색을 실행한다. 검색 결과와 종목의 연결은 `configured-search-query`이며 문장 속 실제 기업 관계를 확정한 결과가 아니다.
 - 이번 일회성 조회의 시작 기준은 `2026-12-03T05:01:05.728087+00:00`이다. 한국 시각으로 12월 3일 14시 1분 이후의 결과를 저장한다. 수집 중 올라오는 새 결과도 포함될 수 있다.
 - 기업별 날짜 내림차순·페이지당 100개·최대 10페이지다. 네이버 검색 상한에 닿으면 `coverage=capped`로 기록하며 7일 전체를 수집했다고 표시하지 않는다.
-- 호출은 전체 작업에서 약 초당 1.67회 이하로 제한하고, MySQL의 앱·한국 날짜별 예약 예산을 10,000회로 제한한다. 재시도도 예산을 소비한다. 상시 수집이나 매 5분 전체 백필을 시작하는 변경은 아니다.
+- 호출은 전체 작업에서 약 초당 1.67회 이하로 제한하고, PostgreSQL의 앱·한국 날짜별 예약 예산을 10,000회로 제한한다. 재시도도 예산을 소비한다. 상시 수집이나 매 5분 전체 백필을 시작하는 변경은 아니다.
 
 ## CLI 입력과 실행
 
 전체 기업 파일을 읽기 위해 대상 수 상한을 100개에서 2,000개로 늘렸다. 100,000바이트 파일 상한, 종목 코드·검색어 검증, 페이지/호출 예산 제한은 유지한다. 기존 두 기업 예시 파일도 그대로 사용할 수 있다.
 
 ```powershell
-uv run python -m imhear_market_data.news --env-file .env.news.local collect --targets config/news-kospi-targets.json --lookback-hours 168 --max-pages 10 --daily-budget 10000 --once
-uv run python -m imhear_market_data.news --env-file .env.news.local publish --once
+uv run --env-file .env.documents.local python -m imhear_market_data.news --env-file .env.news.local collect --targets config/news-kospi-targets.json --lookback-hours 168 --max-pages 10 --daily-budget 10000 --once
+uv run --env-file .env.documents.local python -m imhear_market_data.news --env-file .env.news.local publish --once
 ```
 
 `publish --once`는 100개 묶음이므로 미전달 건수가 남으면 반복 실행한다. 실제 이번 운영 실행은 기업별 진행·한도 도달·오류를 별도 기록하고 재실행 시 성공한 기업은 건너뛴다. 페이지 실패를 숨기거나 페이지 번호만으로 재개하지 않는다. 기업 재시도는 해당 기업 1페이지부터 다시 조회한다. 원천 저장과 Outbox 발행은 독립적으로 실행한다.
@@ -64,14 +66,14 @@ CSV의 `oldestObservedUtc`는 조회한 페이지에서 가장 오래된 시각�
 
 ```sql
 SELECT COUNT(*) AS article_count
-FROM market_data.naver_news_documents;
+FROM naver_news_documents;
 
 SELECT
-    JSON_UNQUOTE(JSON_EXTRACT(payload, '$.title')) AS title,
+    payload->>'title' AS title,
     published_at AS published_at_utc,
     original_url
-FROM market_data.naver_news_documents
-WHERE published_at >= '2026-12-03 05:01:05.728087'
+FROM naver_news_documents
+WHERE published_at >= TIMESTAMPTZ '2026-12-03 05:01:05.728087+00'
 ORDER BY published_at DESC
 LIMIT 50;
 ```

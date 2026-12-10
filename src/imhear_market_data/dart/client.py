@@ -33,6 +33,13 @@ class Disclosure(BaseModel):
     report_nm: str = Field(min_length=1, max_length=1000)
     rcept_dt: date
 
+    @field_validator("report_nm")
+    @classmethod
+    def text(cls, value: str) -> str:
+        if "\x00" in value:
+            raise ValueError("Invalid DART text field")
+        return value
+
     @field_validator("stock_code")
     @classmethod
     def stock(cls, value: str) -> str:

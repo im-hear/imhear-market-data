@@ -1,5 +1,12 @@
 # imhear-market-data
 
+## 뉴스·공시 PostgreSQL 이관 (#41)
+
+뉴스·공시 메타데이터·검색 근거·Outbox·checkpoint·호출 예산은 PostgreSQL을 사용합니다.
+시세·거래 MySQL은 유지합니다. [실행·DataGrip 연결·복사/복구](docs/documents-postgresql.md),
+[설계 결정](docs/adr/2026-12-10-documents-postgresql.md)을 확인하세요.
+
+
 ## 공시 수집 (#35)
 
 OpenDART 공시·회사코드 수집은 키움 시세와 별도 Worker로 실행합니다.

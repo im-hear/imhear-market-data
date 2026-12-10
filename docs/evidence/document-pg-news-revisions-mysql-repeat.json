@@ -1,0 +1,32 @@
+{
+  "revision": "issue41-mysql-repeat",
+  "environment": "Windows, Python 3.13, Docker mysql 8.4.13",
+  "databaseEngine": "mysql",
+  "input": "synthetic, 100 articles, two symbols, one query per symbol",
+  "externalRequests": 0,
+  "warmupBatches": 1,
+  "sampleCount": 5,
+  "concurrency": 1,
+  "revisionBatchMs": {
+    "samples": [
+      977.5491999989754,
+      895.2144999984739,
+      886.9266000001517,
+      1297.9386999995768,
+      982.7975000007427
+    ],
+    "p50": 977.5491999989754,
+    "p95": 1297.9386999995768,
+    "min": 886.9266000001517,
+    "max": 1297.9386999995768
+  },
+  "misattributedSamsungEventsPerSample": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "proposedBudgetMs": 3000,
+  "p95Method": "nearest-rank, 5 samples = maximum; not a production SLA"
+}
