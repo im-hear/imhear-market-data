@@ -66,7 +66,7 @@ report = {
     "baselineCommit": "c44654e",
     "baselineFileSha256": hashlib.sha256(baseline).hexdigest(),
     "afterFileSha256": hashlib.sha256(
-        (ROOT / "src/imhear_market_data/news/__main__.py").read_bytes()
+        (ROOT / "src/imhear_market_data/news/__main__.py").read_bytes().replace(b"\r\n", b"\n")
     ).hexdigest(),
     "warmup": 10,
     "samples": 100,

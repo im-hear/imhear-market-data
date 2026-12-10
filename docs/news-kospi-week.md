@@ -29,3 +29,49 @@ uv run python -m imhear_market_data.news --env-file .env.news.local publish --on
 동일한 100개 입력의 파싱 p95는 기존 1.8077ms → 변경 후 1.5721ms, 전체 827개 입력은 4.8603ms다. 각 10회 워밍업·100회 표본이며 제안 예산 p95 50ms 안이다. Windows에서 실제 백필과 동시 실행한 값으로 속도 개선을 주장하지 않는다. 네트워크·DB·Kafka 처리량 측정은 아니다.
 
 재현: `python tools/benchmark_news_targets.py`. [조건·원시 표본·소스 해시](evidence/news-kospi-targets-performance.json).
+
+## 실제 적재 결과 · 2026-12-10
+
+827개 기업을 모두 조회했다. 작업 기준 창은 한국 시각 12월 3일 14:01 이후이며 수집은 12월 10일 14:24에 끝났다. 기업명 검색 결과를 저장한 것이며 모든 언론사의 모든 기업 뉴스를 보장하지 않는다.
+
+| 확인 항목 | 결과 |
+| --- | ---: |
+| 조회 기업 | 827곳 |
+| 최근 7일 경계까지 도달 | 777곳 |
+| 1,000개 검색 결과 상한 도달 | 50곳 |
+| 최종 실패 | 0곳 |
+| 이번에 추가한 기사 | 77,486건 |
+| 현재 기사 | 77,790건 |
+| 기간 내 기사 연결이 있는 기업 | 808곳 |
+| 누적 기사·종목·검색어 연결 | 138,477건 |
+| 누적 검색어별 스냅샷 | 138,470건 |
+| 이번에 생성·전달한 Outbox 이벤트 | 138,099건 |
+| 누적 Outbox 이벤트 | 138,721건 |
+| 미전달 이벤트 | 0건 |
+| 당일 예약 API 호출 | 1,967회 |
+
+- 50개 기업은 API 상한에 도달했으므로 최근 7일 전체를 확보했다고 표시하지 않는다. 19개 기업은 이번 검색에서 기간 내 기사 연결이 없었으며 빈 기사를 만들지 않았다.
+- 한화시스템은 첫 실행에서 `unstable-order`로 완료 처리하지 않았다. 이후 별도 재조회에서 10페이지 정렬을 확인하고 해당 기업만 재개해 복구했다. 검증을 끄거나 정렬 오류를 조용히 건너뛰지 않았다. 복구 뒤에도 이 기업은 결과 상한에 도달해 `capped`다.
+- 동일 실제 스냅샷 재처리에서 변경·이벤트 생성은 각 0건이었다. 동일 원문 URL의 중복, 기준 창 이전의 신규 저장, 미래 날짜 기사도 0건임을 DB에서 확인했다.
+- 기사의 신규 수는 최종 시도별 카운터 합계 대신 DB의 최초 수집 시각으로 집계했다. 재시도 전에 일부 페이지가 이미 커밋됐을 수 있기 때문이다. 이벤트도 생성 시각 기준 DB 집계와 두 발행 프로세스의 전달 합계가 일치했다.
+- 이번은 일회성 백필이다. 수집·발행 작업은 종료됐으며 상시 뉴스 수집은 시작하지 않았다. 기사 본문·AI 요약·임베딩도 추가하지 않았다.
+
+[최종 집계·복구·한도 도달 기업 목록](evidence/news-kospi-week-2026-12-10.json) · [827개 기업별 조회 결과 CSV](evidence/news-kospi-week-companies-2026-12-10.csv).
+
+CSV의 `oldestObservedUtc`는 조회한 페이지에서 가장 오래된 시각이다. 7일보다 오래된 결과를 관측했더라도 해당 기사를 새로 저장하지 않는다. CSV 날짜를 저장된 기사 날짜로 해석하지 않는다.
+
+### DataGrip에서 확인
+
+```sql
+SELECT COUNT(*) AS article_count
+FROM market_data.naver_news_documents;
+
+SELECT
+    JSON_UNQUOTE(JSON_EXTRACT(payload, '$.title')) AS title,
+    published_at AS published_at_utc,
+    original_url
+FROM market_data.naver_news_documents
+WHERE published_at >= '2026-12-03 05:01:05.728087'
+ORDER BY published_at DESC
+LIMIT 50;
+```

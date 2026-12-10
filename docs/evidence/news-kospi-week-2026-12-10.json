@@ -1,0 +1,409 @@
+{
+  "capturedAtUtc": "2026-12-10T05:25:07.287780+00:00",
+  "ingestionModulesFromCommit": "c44654e776a08a19713f3503d897c56eebd9f217",
+  "branchCommit": "9e24dbae19d15e1c494c33f43b34106b01d33660",
+  "scope": "kospi-corporations-including-reits-and-infrastructure",
+  "startedAtUtc": "2026-12-10T05:01:05.728087+00:00",
+  "sinceUtc": "2026-12-03T05:01:05.728087+00:00",
+  "finishedAtUtc": "2026-12-10T05:24:34.083774+00:00",
+  "companiesRequested": 827,
+  "companiesProcessed": 827,
+  "coverage": {
+    "window": 777,
+    "capped": 50
+  },
+  "failedCompanies": 0,
+  "recoveredAttempts": [
+    {
+      "symbol": "272210",
+      "code": "unstable-order"
+    }
+  ],
+  "db": {
+    "documents": 77790,
+    "associations": 138477,
+    "snapshots": 138470,
+    "events": 138721,
+    "pendingEvents": 0,
+    "documentsInWindow": 77790,
+    "newDocumentsThisRun": 77486,
+    "preexistingDocuments": 304,
+    "eventsCreatedThisRun": 138099,
+    "symbolsWithNewsInWindow": 808,
+    "reservedCallsToday": 1967
+  },
+  "publisher": {
+    "publishedThisJob": 138099,
+    "processRuns": [
+      {
+        "publishedThisProcess": 137801,
+        "completedAtUtc": "2026-12-10T05:23:46.004736+00:00"
+      },
+      {
+        "publishedThisProcess": 298,
+        "completedAtUtc": "2026-12-10T05:24:37.277420+00:00"
+      }
+    ]
+  },
+  "exactSourceReplay": {
+    "changed": 0,
+    "events": 0
+  },
+  "newArticlesBeforeWindow": 0,
+  "futureDatedArticles": 0,
+  "duplicateExactOriginalUrls": 0,
+  "cappedCompanies": [
+    {
+      "symbol": "000150",
+      "query": "두산",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-08T03:08:00+00:00"
+    },
+    {
+      "symbol": "000270",
+      "query": "기아",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-08T06:02:00+00:00"
+    },
+    {
+      "symbol": "000660",
+      "query": "SK하이닉스",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-09T03:00:00+00:00"
+    },
+    {
+      "symbol": "000720",
+      "query": "현대건설",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-06T09:45:00+00:00"
+    },
+    {
+      "symbol": "000880",
+      "query": "한화",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-09T06:56:00+00:00"
+    },
+    {
+      "symbol": "001040",
+      "query": "CJ",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-08T07:04:00+00:00"
+    },
+    {
+      "symbol": "001520",
+      "query": "동양",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-07T02:38:00+00:00"
+    },
+    {
+      "symbol": "001680",
+      "query": "대상",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-10T04:16:00+00:00"
+    },
+    {
+      "symbol": "002380",
+      "query": "KCC",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-04T13:02:00+00:00"
+    },
+    {
+      "symbol": "003490",
+      "query": "대한항공",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-07T05:30:00+00:00"
+    },
+    {
+      "symbol": "003550",
+      "query": "LG",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-09T09:29:00+00:00"
+    },
+    {
+      "symbol": "003850",
+      "query": "보령",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-03T08:54:00+00:00"
+    },
+    {
+      "symbol": "004080",
+      "query": "신흥",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-03T05:39:00+00:00"
+    },
+    {
+      "symbol": "004170",
+      "query": "신세계",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-07T23:06:00+00:00"
+    },
+    {
+      "symbol": "004270",
+      "query": "남성",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-09T08:27:00+00:00"
+    },
+    {
+      "symbol": "005380",
+      "query": "현대차",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-08T23:46:00+00:00"
+    },
+    {
+      "symbol": "005610",
+      "query": "삼립",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-03T08:28:00+00:00"
+    },
+    {
+      "symbol": "005930",
+      "query": "삼성전자",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-09T08:27:00+00:00"
+    },
+    {
+      "symbol": "005940",
+      "query": "NH투자증권",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-04T08:27:00+00:00"
+    },
+    {
+      "symbol": "006260",
+      "query": "LS",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-03T08:58:00+00:00"
+    },
+    {
+      "symbol": "006800",
+      "query": "미래에셋증권",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-04T08:04:00+00:00"
+    },
+    {
+      "symbol": "009150",
+      "query": "삼성전기",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-03T07:07:00+00:00"
+    },
+    {
+      "symbol": "009270",
+      "query": "신원",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-07T08:15:00+00:00"
+    },
+    {
+      "symbol": "012030",
+      "query": "DB",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-09T07:14:00+00:00"
+    },
+    {
+      "symbol": "012450",
+      "query": "한화에어로스페이스",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-06T02:02:00+00:00"
+    },
+    {
+      "symbol": "015760",
+      "query": "한국전력",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-07T04:58:00+00:00"
+    },
+    {
+      "symbol": "016360",
+      "query": "삼성증권",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-04T05:07:00+00:00"
+    },
+    {
+      "symbol": "017670",
+      "query": "SK텔레콤",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-07T23:46:00+00:00"
+    },
+    {
+      "symbol": "023350",
+      "query": "한국종합기술",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-09T02:16:00+00:00"
+    },
+    {
+      "symbol": "024110",
+      "query": "기업은행",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-03T11:12:00+00:00"
+    },
+    {
+      "symbol": "025560",
+      "query": "미래산업",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-09T01:17:00+00:00"
+    },
+    {
+      "symbol": "026960",
+      "query": "동서",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-07T07:44:00+00:00"
+    },
+    {
+      "symbol": "030200",
+      "query": "KT",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-08T12:54:00+00:00"
+    },
+    {
+      "symbol": "032640",
+      "query": "LG유플러스",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-07T01:21:00+00:00"
+    },
+    {
+      "symbol": "032830",
+      "query": "삼성생명",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-06T23:00:00+00:00"
+    },
+    {
+      "symbol": "034120",
+      "query": "SBS",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-08T15:14:00+00:00"
+    },
+    {
+      "symbol": "034730",
+      "query": "SK",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-09T15:04:00+00:00"
+    },
+    {
+      "symbol": "035420",
+      "query": "NAVER",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-05T09:08:00+00:00"
+    },
+    {
+      "symbol": "035720",
+      "query": "카카오",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-09T02:04:00+00:00"
+    },
+    {
+      "symbol": "036570",
+      "query": "NC",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-06T19:36:00+00:00"
+    },
+    {
+      "symbol": "039490",
+      "query": "키움증권",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-03T08:12:00+00:00"
+    },
+    {
+      "symbol": "066570",
+      "query": "LG전자",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-08T00:24:00+00:00"
+    },
+    {
+      "symbol": "078930",
+      "query": "GS",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-07T05:06:00+00:00"
+    },
+    {
+      "symbol": "105560",
+      "query": "KB금융",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-06T00:04:00+00:00"
+    },
+    {
+      "symbol": "136490",
+      "query": "선진",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-07T06:32:00+00:00"
+    },
+    {
+      "symbol": "139480",
+      "query": "이마트",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-04T00:47:00+00:00"
+    },
+    {
+      "symbol": "267250",
+      "query": "HD현대",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-08T08:02:00+00:00"
+    },
+    {
+      "symbol": "272210",
+      "query": "한화시스템",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-07T07:50:00+00:00"
+    },
+    {
+      "symbol": "373220",
+      "query": "LG에너지솔루션",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-08T06:21:00+00:00"
+    },
+    {
+      "symbol": "402340",
+      "query": "SK스퀘어",
+      "observed": 1000,
+      "pages": 10,
+      "oldestObservedUtc": "2026-12-03T06:52:00+00:00"
+    }
+  ],
+  "continuousNewsWorkerStarted": false,
+  "limitations": "NAVER company-name search results; associations are configured-query matches, not verified entity relevance. Capped companies have not covered the full seven days. Oldest observed pages can precede the window, but those articles were not newly saved. Provider snippets are not article bodies or AI summaries. Daily reservations include retries."
+}
