@@ -19,6 +19,7 @@ TOPIC = "imhear.news.naver.v1"
 def migrate(db):
     migrate_schema(db, "news", Path(__file__).with_name("postgres_schema.sql"))
     migrate_schema(db, "news", Path(__file__).with_name("postgres_schema_v2.sql"), version=2)
+    migrate_schema(db, "news", Path(__file__).with_name("postgres_schema_v3.sql"), version=3)
 
 
 class NewsStore:
