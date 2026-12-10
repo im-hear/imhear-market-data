@@ -21,8 +21,8 @@ def read_targets(path):
     if path.stat().st_size > 100_000:
         raise ValueError("Targets file too large")
     rows = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(rows, list) or not 1 <= len(rows) <= 100:
-        raise ValueError("Provide 1..100 news targets")
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 2000:
+        raise ValueError("Provide 1..2000 news targets")
     for row in rows:
         if not isinstance(row, dict) or set(row) != {"symbol", "query"}:
             raise ValueError("Each target requires symbol and query")

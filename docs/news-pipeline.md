@@ -9,6 +9,8 @@ NAVER API HUB /search/v1/news (날짜순)
     → 별도 Publisher → imhear.news.naver.v1
 ```
 
+최근 7일 코스피 전체 기업의 일회성 백필 설정·조회 한도는 [주간 뉴스 수집 명세](news-kospi-week.md)를 참고한다.
+
 ## 자격 증명과 실행
 
 2026-07-31부터 NAVER Developers의 검색 API 신규 등록은 중단됐다. **네이버 클라우드 → NAVER API HUB → Application → NAVER 검색 → 뉴스**를 신청해야 한다. 옛 `openapi.naver.com` 또는 `X-Naver-Client-*` 인증을 사용하지 않는다.
