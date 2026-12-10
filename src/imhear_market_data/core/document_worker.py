@@ -7,6 +7,7 @@ import sys
 import time
 import uuid
 
+import psycopg
 from pymysql import InterfaceError, OperationalError
 
 from imhear_market_data.broker import DeliveryError
@@ -18,6 +19,17 @@ def failure_info(error, provider_error):
             error.code if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", error.code) else "PROVIDER_FAILURE"
         )
         return code, error.retryable
+    if isinstance(error, psycopg.Error):
+        state = error.sqlstate or ""
+        if state.startswith("28") or state == "42501":
+            return "DB_ACCESS_DENIED", False
+        if (
+            state.startswith(("08", "40", "53"))
+            or state in {"55P03", "57014", "57P01", "57P02", "57P03"}
+            or (not state and isinstance(error, (psycopg.OperationalError, psycopg.InterfaceError)))
+        ):
+            return "DB_UNAVAILABLE", True
+        return "DB_OPERATION_FAILED", False
     if isinstance(error, OperationalError):
         number = error.args[0] if error.args else None
         if number in {1044, 1045, 1142}:
