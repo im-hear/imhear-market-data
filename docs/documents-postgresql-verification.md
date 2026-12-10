@@ -59,3 +59,22 @@ Windows와 Linux Docker 전체 회귀가 각각 262 passed / 21 skipped. 스킵�
 기존 공개 증거 파일은 수정하지 않는다. v1→v2 데이터 보존·재실행·버전별 checksum·DDL 제한과
 DART/뉴스 NUL 저장·발행, MySQL→PostgreSQL 복사/rollback/백업 복구는 전용 *_test DB 회귀로 확인한다.
 실제 업무 DB의 v2 적용·재시작·최종 성능 재측정 결과는 적용 후 별도로 기록한다.
+
+
+## 실제 v2 적용과 최종 재개
+
+공시 Worker 둘을 정상 종료한 뒤 v2를 적용했다. 10개 테이블의 전후 건수와 PK 순서의 payload/row 해시가 일치했다.
+DDL 적용은 18.199초였으며, 공시·뉴스 두 도메인 모두 version=2와 payload JSON 타입을 확인했다.
+[실제 v2 전후 비교](evidence/documents-postgresql-schema-v2-2026-12-10.json).
+
+새 이미지의 수집기에만 공시 키가 있고 발행기에는 제공자 키가 없음을 환경 변수 **이름만** 비교해 확인했다.
+두 Worker 모두 MYSQL_*와 POSTGRES_* 관리자 설정이 없으며 DOCUMENT_PG_* 앱 설정을 사용한다.
+첫 v2 수집도 성공했고 변경 5건을 저장·발행했다. 당시 공시 749건, 뉴스 77,790건, 두 Outbox pending=0이었다.
+[최종 실행과 설정 경계](evidence/documents-postgresql-runtime-v2-2026-12-10.json).
+
+최종 원천 JSON 형식의 [성능 결과](documents-postgresql-performance.md)도 별도로 재측정했다.
+뉴스 정기 수집은 시작하지 않았다. 전체 60분·관심/보유 장중 5분 권장은 후속 설계이며 이번에 설정을 변경하지 않았다.
+
+최종 보완 후 Windows 277 passed / 21 skipped, Linux Docker 276 passed / 22 skipped를 확인했다.
+Linux 컨테이너에는 Docker CLI가 없어 Compose 설정 검사 1개를 건너뛰었고, 해당 검사는 Windows 호스트에서 합성 설정으로 통과했다.
+나머지 스킵은 이번 문서 변경 밖의 별도 인프라 검사이며 기존 Starlette 경고 1개는 유지된다.

@@ -21,7 +21,7 @@ Spec: ../../adr/2026-12-10-documents-postgresql.md
 - [x] 전체 테스트·실제 PostgreSQL·전후 성능·패키지·이미지 검증
 - [x] 기존 DART Worker 정지 → 백업·이관·검증 → PostgreSQL DART 5분 재개
 - [x] 뉴스는 기존처럼 일회성 적재 상태 유지, PostgreSQL publisher의 pending 상태 검증
-- [ ] 문서·DataGrip 연결 안내·실연동 증거·커밋·develop 대상 PR 정리
+- [x] 문서·DataGrip 연결 안내·실연동 증거·커밋·develop 대상 PR 정리
 
 ## 공유 인터페이스
 documents/postgres.py는 connect(), migrate_schema(db, domain, path), publish_outbox(db, sender, table, lock_name, batch_size)를 제공한다.

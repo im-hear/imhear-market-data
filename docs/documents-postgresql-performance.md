@@ -51,3 +51,30 @@ Worker의 statement_timeout=15s와 lock_timeout=10s는 유지한다.
 - [document-pg-news-revisions-mysql.json](evidence/document-pg-news-revisions-mysql.json)
 - [document-pg-news-revisions-postgres-repeat.json](evidence/document-pg-news-revisions-postgres-repeat.json)
 - [document-pg-news-revisions-postgres.json](evidence/document-pg-news-revisions-postgres.json)
+
+
+## 최종 v2 JSON 재측정
+
+같은 도구·입력·전용 DB·워밍업 1회/측정 5회로 최종 JSON 어댑터를 다시 측정했다.
+아래는 v2 결과이며 위 v1 JSONB 원시 파일을 덮어쓰지 않았다.
+
+| 시나리오 | v2 p95(ms) | 예산(ms) |
+| --- | ---: | ---: |
+| dart batchInsertMs | 709.7 | 2000 |
+| dart batchReplayMs | 391.3 | 2000 |
+| dart storageDuringDeliveryMs | 10.4 | 1000 |
+| news batchInsertMs | 1195.4 | 2000 |
+| news batchReplayMs | 1160.0 | 2000 |
+| news storageDuringDeliveryMs | 22.5 | 1000 |
+| news two-symbol revision | 1117.4 | 3000 |
+
+v2 공시 저장의 첫 p95는 709.7ms로 이전 MySQL 571.1ms보다 높아 두 엔진을 다시 측정했다.
+재측정은 MySQL 640.1ms / PostgreSQL 526.3ms로, 같은 방향의 회귀는 재현되지 않았다.
+새 코드가 항상 더 빠르다고 주장하지 않으며 모든 표본이 사전 예산 이내다.
+발행 중 다른 연결 저장도 5/5 성공했다. 뉴스 2종목 수정의 검색어·요약 혼용은 0건이었다.
+
+- [document-pg-dart-mysql-v2-repeat.json](evidence/document-pg-dart-mysql-v2-repeat.json)
+- [document-pg-dart-postgres-v2-repeat.json](evidence/document-pg-dart-postgres-v2-repeat.json)
+- [document-pg-dart-postgres-v2.json](evidence/document-pg-dart-postgres-v2.json)
+- [document-pg-news-postgres-v2.json](evidence/document-pg-news-postgres-v2.json)
+- [document-pg-news-revisions-postgres-v2.json](evidence/document-pg-news-revisions-postgres-v2.json)

@@ -2,9 +2,13 @@
 
 import hashlib
 import os
+import sys
+import uuid
 from pathlib import Path
 
 import pytest
+from psycopg import OperationalError
+from psycopg.errors import DuplicateSchema
 from psycopg.types.json import Jsonb
 
 from imhear_market_data.dart import postgres as dart
@@ -19,11 +23,14 @@ pytestmark = pytest.mark.skipif(
 def test_version_one_upgrades_to_json_and_checksums_are_versioned(tmp_path):
     assert os.environ.get("DOCUMENT_PG_DATABASE", "").endswith("_test")
     db = connect()
+    schema = "version_upgrade_" + uuid.uuid4().hex
+    owns_schema = False
     try:
         # An isolated schema models an existing v1 database without altering other fixtures.
-        db.execute("CREATE SCHEMA version_upgrade_test")
-        db.execute("SET search_path=version_upgrade_test")
+        db.execute(f"CREATE SCHEMA {schema}")
+        db.execute(f"SET search_path={schema}")
         db.commit()
+        owns_schema = True
         checksums = {}
         for domain, module in (("dart", dart), ("news", news)):
             path = Path(module.__file__).with_name("postgres_schema.sql")
@@ -69,9 +76,10 @@ def test_version_one_upgrades_to_json_and_checksums_are_versioned(tmp_path):
         ] == {"raw": {"legacy": "preserved"}}
         types = db.execute(
             "SELECT table_name,data_type FROM information_schema.columns "
-            "WHERE table_schema='version_upgrade_test' AND column_name='payload' "
+            "WHERE table_schema=%s AND column_name='payload' "
             "AND table_name IN ('dart_disclosures','naver_news_documents',"
-            "'naver_news_search_snapshots')"
+            "'naver_news_search_snapshots')",
+            (schema,),
         ).fetchall()
         assert len(types) == 3
         assert all(row["data_type"] == "json" for row in types)
@@ -104,9 +112,44 @@ def test_version_one_upgrades_to_json_and_checksums_are_versioned(tmp_path):
         assert db.execute("SHOW statement_timeout").fetchone()["statement_timeout"] == "50ms"
         db.rollback()
     finally:
-        db.rollback()
-        db.execute("SET statement_timeout='15s'")
-        db.execute("SET search_path=public")
-        db.execute("DROP SCHEMA IF EXISTS version_upgrade_test CASCADE")
-        db.commit()
-        db.close()
+        try:
+            db.rollback()
+            # Cleanup belongs only to this invocation's successfully committed CREATE.
+            if owns_schema:
+                db.execute("SET statement_timeout='15s'")
+                db.execute("SET search_path=public")
+                db.execute(f"DROP SCHEMA {schema} CASCADE")
+                db.commit()
+        finally:
+            db.close()
+
+
+@pytest.mark.parametrize("failure_stage", ["create", "commit"])
+def test_failed_schema_creation_does_not_drop_an_unowned_schema(
+    monkeypatch, tmp_path, failure_stage
+):
+    class FailedCreateConnection:
+        def __init__(self):
+            self.statements = []
+            self.closed = False
+
+        def execute(self, statement, params=None):
+            self.statements.append(statement)
+            if failure_stage == "create" and str(statement).startswith("CREATE SCHEMA"):
+                raise DuplicateSchema("synthetic schema already exists")
+
+        def rollback(self):
+            pass
+
+        def commit(self):
+            raise OperationalError("synthetic schema commit failure")
+
+        def close(self):
+            self.closed = True
+
+    db = FailedCreateConnection()
+    monkeypatch.setattr(sys.modules[__name__], "connect", lambda: db)
+    with pytest.raises((DuplicateSchema, OperationalError)):
+        test_version_one_upgrades_to_json_and_checksums_are_versioned(tmp_path)
+    assert not any(str(statement).startswith("DROP SCHEMA") for statement in db.statements)
+    assert db.closed
