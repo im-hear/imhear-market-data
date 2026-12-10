@@ -7,7 +7,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from psycopg.pq import TransactionStatus
-from psycopg.types.json import Jsonb
+from psycopg.types.json import Json
 
 from imhear_market_data.documents.postgres import migrate_schema, publish_outbox
 from imhear_market_data.news.client import NewsError, target
@@ -18,6 +18,7 @@ TOPIC = "imhear.news.naver.v1"
 
 def migrate(db):
     migrate_schema(db, "news", Path(__file__).with_name("postgres_schema.sql"))
+    migrate_schema(db, "news", Path(__file__).with_name("postgres_schema_v2.sql"), version=2)
 
 
 class NewsStore:
@@ -83,7 +84,7 @@ class NewsStore:
                             doc.published_at.astimezone(UTC),
                             now,
                             now,
-                            Jsonb(payload),
+                            Json(payload),
                         ),
                     )
                     inserted = cur.rowcount == 1
@@ -107,7 +108,7 @@ class NewsStore:
                                 revision,
                                 doc.published_at.astimezone(UTC),
                                 now,
-                                Jsonb(payload),
+                                Json(payload),
                                 doc.identity,
                             ),
                         )
@@ -129,7 +130,7 @@ class NewsStore:
                         "ON CONFLICT (document_id,symbol,query_hash) DO UPDATE SET "
                         "payload=EXCLUDED.payload,collected_at=EXCLUDED.collected_at "
                         "WHERE EXCLUDED.collected_at>=naver_news_search_snapshots.collected_at",
-                        (doc.identity, symbol, query_hash, now, Jsonb(snapshot)),
+                        (doc.identity, symbol, query_hash, now, Json(snapshot)),
                     )
                     cur.execute(
                         "SELECT s.symbol,s.query_hash,s.search_query,n.collected_at,n.payload "

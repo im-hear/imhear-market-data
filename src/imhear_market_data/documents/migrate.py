@@ -11,7 +11,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 from dotenv import dotenv_values
-from psycopg.types.json import Jsonb
+from psycopg.types.json import Json
 from pymysql.cursors import SSDictCursor
 
 from imhear_market_data.core.document_worker import failure_info
@@ -264,7 +264,7 @@ def verify_sequences(target, manifest):
             next_id = state["last_value"] + int(state["is_called"])
             cur.execute(f"SELECT COALESCE(MAX(id),0)+1 AS n FROM {spec.name}")
             required = max(cur.fetchone()["n"], manifest["tables"][spec.name]["nextIdentity"])
-            if next_id < required:
+            if next_id != required:
                 raise ValueError(f"Document identity differs: {spec.name}")
 
 
@@ -299,7 +299,7 @@ def restore_backup(target, directory):
                             value = row[col]
                             if value is not None:
                                 if col in spec.json_columns:
-                                    value = Jsonb(value)
+                                    value = Json(value)
                                 elif col in TIMES:
                                     value = datetime.fromisoformat(value)
                                 elif col in DATES:

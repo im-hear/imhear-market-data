@@ -4,7 +4,7 @@ import json
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-from psycopg.types.json import Jsonb
+from psycopg.types.json import Json
 
 from imhear_market_data.dart.client import Document
 from imhear_market_data.documents.postgres import migrate_schema, publish_outbox
@@ -14,6 +14,7 @@ TOPIC = "imhear.disclosures.dart.v1"
 
 def migrate(db):
     migrate_schema(db, "dart", Path(__file__).with_name("postgres_schema.sql"))
+    migrate_schema(db, "dart", Path(__file__).with_name("postgres_schema_v2.sql"), version=2)
 
 
 class DartStore:
@@ -41,7 +42,7 @@ class DartStore:
                             item.report_nm,
                             item.rcept_dt,
                             doc.fingerprint,
-                            Jsonb(doc.raw),
+                            Json(doc.raw),
                             now,
                             now,
                         ),
@@ -75,7 +76,7 @@ class DartStore:
                             item.rcept_dt,
                             doc.fingerprint,
                             revision,
-                            Jsonb(doc.raw),
+                            Json(doc.raw),
                             now,
                             item.rcept_no,
                         ),

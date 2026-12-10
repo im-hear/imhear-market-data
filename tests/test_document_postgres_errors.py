@@ -1,3 +1,5 @@
+import os
+
 import psycopg
 import pytest
 
@@ -18,6 +20,20 @@ from imhear_market_data.news.client import NewsError
         (psycopg.errors.LockNotAvailable("private"), ("DB_UNAVAILABLE", True)),
         (psycopg.errors.AdminShutdown("private"), ("DB_UNAVAILABLE", True)),
         (psycopg.OperationalError("private connection"), ("DB_UNAVAILABLE", True)),
+        (
+            psycopg.OperationalError('password authentication failed for user "private"'),
+            ("DB_ACCESS_DENIED", False),
+        ),
+        (
+            psycopg.OperationalError('FATAL: database "private" does not exist'),
+            ("DB_OPERATION_FAILED", False),
+        ),
+        (
+            psycopg.OperationalError('no pg_hba.conf entry for host "private"'),
+            ("DB_ACCESS_DENIED", False),
+        ),
+        (psycopg.OperationalError("connection refused"), ("DB_UNAVAILABLE", True)),
+        (psycopg.OperationalError("timeout expired"), ("DB_UNAVAILABLE", True)),
     ],
 )
 def test_postgresql_failure_classification_is_finite_and_credential_safe(error, expected):
@@ -67,3 +83,38 @@ def test_document_password_must_be_explicit(monkeypatch):
     monkeypatch.delenv("DOCUMENT_PG_PASSWORD", raising=False)
     with pytest.raises(ValueError, match="password is required"):
         connect()
+
+
+@pytest.mark.skipif(
+    os.getenv("DOCUMENTS_PG_INTEGRATION") != "1",
+    reason="Isolated PostgreSQL required",
+)
+@pytest.mark.parametrize(
+    "setting, value, expected",
+    [
+        (
+            "DOCUMENT_PG_PASSWORD",
+            "synthetic-deliberately-wrong-password",
+            ("DB_ACCESS_DENIED", False),
+        ),
+        ("DOCUMENT_PG_DATABASE", "imhear_nonexistent_startup_test", ("DB_OPERATION_FAILED", False)),
+    ],
+)
+def test_real_startup_failures_are_terminal_and_logs_are_sanitized(
+    monkeypatch, capsys, setting, value, expected
+):
+    from imhear_market_data.core.document_worker import RunContext
+    from imhear_market_data.documents.postgres import connect
+
+    assert os.environ.get("DOCUMENT_PG_DATABASE", "").endswith("_test")
+    monkeypatch.setenv(setting, value)
+    with pytest.raises(psycopg.OperationalError) as failure:
+        connect()
+    assert failure_info(failure.value, NewsError) == expected
+    context = RunContext("news", "init", NewsError)
+    assert context.retry(failure.value) is None
+    context.failed(failure.value)
+    output = capsys.readouterr().err
+    assert value not in output
+    assert os.environ["DOCUMENT_PG_USER"] not in output
+    assert expected[0] in output

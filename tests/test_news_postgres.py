@@ -480,3 +480,26 @@ def test_concurrent_article_inserts_preserve_one_revision_and_all_symbols(db):
     assert len(rows(db, "naver_news_symbols")) == 3
     assert len(rows(db, "naver_news_search_snapshots")) == 3
     assert len(rows(db, "naver_news_outbox")) == 3
+
+
+def test_unknown_raw_nul_survives_document_snapshot_and_publication(db):
+    original = doc(title="before\x00after", extra={"nested": ["before\x00after"]})
+    store = NewsStore(db)
+    assert store.save_page([original], "005930", "sample")["events"] == 1
+    from imhear_market_data.news.events import article_payload
+
+    snapshot = {**original.payload(), "searchQuery": "sample"}
+    expected = article_payload(
+        snapshot,
+        {"symbol": "005930", "searchQuery": "sample", "collectedAt": snapshot["collectedAt"]},
+    )
+    assert rows(db, "naver_news_documents")[0]["payload"] == expected
+    assert rows(db, "naver_news_search_snapshots")[0]["payload"] == snapshot
+    sent = []
+
+    class Sender:
+        def send(self, key, value):
+            sent.append(json.loads(value))
+
+    assert store.publish(Sender()) == 1
+    assert sent[0]["raw"] == original.raw

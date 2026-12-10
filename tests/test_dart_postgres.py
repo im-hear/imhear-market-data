@@ -355,3 +355,18 @@ def test_outbox_rejects_non_object_json(db, payload):
             )
     db.rollback()
     assert not rows(db, "dart_outbox")
+
+
+def test_unknown_raw_nul_survives_save_and_publication(db):
+    original = document(corp_name="before\x00after", extra={"nested": ["before\x00after"]})
+    store = DartStore(db)
+    assert store.save_page([original]) == 1
+    assert rows(db, "dart_disclosures")[0]["payload"] == original.raw
+    sent = []
+
+    class Sender:
+        def send(self, key, value):
+            sent.append(json.loads(value))
+
+    assert store.publish(Sender()) == 1
+    assert sent[0]["raw"] == original.raw

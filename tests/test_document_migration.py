@@ -61,13 +61,18 @@ def databases():
         target.close()
 
 
-def seed(source):
-    DartStore(source).save_page([document()])
-    n = doc()
+def seed(source, *, with_nul=True):
+    extra = {"nested": ["before\x00after"]} if with_nul else {}
+    DartStore(source).save_page([document(extra=extra)])
+    n = doc(extra=extra)
     NewsStore(source).save_page([n], "005930", "sample-a")
     NewsStore(source).save_page([n], "000660", "sample-b")
     NewsStore(source).save_page(
-        [replace(doc(title="revision"), collected_at=n.collected_at.replace(year=2027))],
+        [
+            replace(
+                doc(title="revision", extra=extra), collected_at=n.collected_at.replace(year=2027)
+            )
+        ],
         "000660",
         "sample-b",
     )
@@ -97,6 +102,13 @@ def test_copy_preserves_all_content_statuses_json_times_and_next_identity(databa
         row = cur.fetchone()
         assert row["first_collected_at"].tzinfo == UTC
         assert isinstance(row["payload"], dict)
+        cur.execute("SELECT payload FROM dart_disclosures")
+        assert cur.fetchone()["payload"] == document(extra={"nested": ["before\x00after"]}).raw
+        cur.execute("SELECT payload FROM naver_news_search_snapshots")
+        assert all(
+            row["payload"]["raw"]["extra"] == {"nested": ["before\x00after"]}
+            for row in cur.fetchall()
+        )
         cur.execute(
             "INSERT INTO dart_outbox(event_id,partition_key,payload,created_at) VALUES "
             "('next','00126380','{}',now()) RETURNING id"
@@ -197,3 +209,16 @@ def test_bulk_timeout_is_scoped_and_does_not_relax_worker_timeout(databases, tmp
         target.execute("DROP TRIGGER delay_copy ON dart_disclosures")
         target.execute("DROP FUNCTION delay_copy()")
         target.commit()
+
+
+def test_verify_rejects_advanced_identity_after_rolled_back_insert(databases, tmp_path):
+    source, target = databases
+    seed(source, with_nul=False)
+    copy_database(source, target, tmp_path / "backup")
+    target.execute(
+        "INSERT INTO dart_outbox(event_id,partition_key,payload,created_at) "
+        "VALUES ('rolled-back','00126380','{}',now())"
+    )
+    target.rollback()
+    with pytest.raises(ValueError, match="identity"):
+        verify_manifest(target, tmp_path / "backup")

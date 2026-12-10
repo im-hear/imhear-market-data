@@ -5,9 +5,9 @@ services:
     profiles: [disclosures]
     restart: on-failure:3
     env_file:
-      - ${DART_ENV_FILE:-.env.dart.local}
       - ${DOCUMENTS_ENV_FILE:-.env.documents.local}
     environment:
+      DART_API_KEY: ${DART_API_KEY:-}
       DOCUMENT_PG_HOST: postgres
       DOCUMENT_PG_PORT: 5432
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
@@ -21,7 +21,6 @@ services:
     profiles: [disclosures]
     restart: on-failure:3
     env_file:
-      - ${DART_ENV_FILE:-.env.dart.local}
       - ${DOCUMENTS_ENV_FILE:-.env.documents.local}
     environment:
       DOCUMENT_PG_HOST: postgres

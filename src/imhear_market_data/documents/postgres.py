@@ -46,13 +46,20 @@ def connect():
     return connection
 
 
-def migrate_schema(db, domain: str, path: Path):
-    if domain not in DOMAINS:
-        raise ValueError("Invalid document schema domain")
+def migrate_schema(db, domain: str, path: Path, version: int = 1):
+    if (
+        domain not in DOMAINS
+        or isinstance(version, bool)
+        or not isinstance(version, int)
+        or version < 1
+    ):
+        raise ValueError("Invalid document schema domain or version")
     script = path.read_text(encoding="utf-8")
     checksum = hashlib.sha256(script.encode()).hexdigest()
     try:
         with db.cursor() as cur:
+            # Table rewrites receive a finite DDL budget, restored on commit/rollback.
+            cur.execute("SET LOCAL statement_timeout='10min'")
             cur.execute("SELECT pg_advisory_xact_lock(%s)", (lock_key("documents:schema"),))
             cur.execute(
                 "CREATE TABLE IF NOT EXISTS document_schema ("
@@ -60,8 +67,8 @@ def migrate_schema(db, domain: str, path: Path):
                 "PRIMARY KEY(domain,version))"
             )
             cur.execute(
-                "SELECT checksum FROM document_schema WHERE domain=%s AND version=1",
-                (domain,),
+                "SELECT checksum FROM document_schema WHERE domain=%s AND version=%s",
+                (domain, version),
             )
             previous = cur.fetchone()
             if previous and previous["checksum"] != checksum:
@@ -70,7 +77,9 @@ def migrate_schema(db, domain: str, path: Path):
                 for statement in script.split(";"):
                     if statement.strip():
                         cur.execute(statement)
-                cur.execute("INSERT INTO document_schema VALUES (%s,1,%s)", (domain, checksum))
+                cur.execute(
+                    "INSERT INTO document_schema VALUES (%s,%s,%s)", (domain, version, checksum)
+                )
         db.commit()
     except BaseException:
         db.rollback()

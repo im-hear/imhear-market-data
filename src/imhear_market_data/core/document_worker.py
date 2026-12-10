@@ -21,6 +21,23 @@ def failure_info(error, provider_error):
         return code, error.retryable
     if isinstance(error, psycopg.Error):
         state = error.sqlstate or ""
+        if not state and isinstance(error, psycopg.OperationalError):
+            # libpq startup errors often lack SQLSTATE. Inspect only bounded text;
+            # neither the message nor any matched values cross the log boundary.
+            message = str(error)[:8192].lower()
+            if any(
+                marker in message
+                for marker in (
+                    "password authentication failed",
+                    "authentication failed",
+                    "no pg_hba.conf entry",
+                    "pg_hba.conf rejects connection",
+                    "no password supplied",
+                )
+            ) or re.search(r'\brole "[^"\r\n]{1,512}" does not exist', message):
+                return "DB_ACCESS_DENIED", False
+            if re.search(r'\bdatabase "[^"\r\n]{1,512}" does not exist', message):
+                return "DB_OPERATION_FAILED", False
         if state.startswith("28") or state == "42501":
             return "DB_ACCESS_DENIED", False
         if (
