@@ -1,33 +1,37 @@
-# Combine with compose.pipeline.yaml; init the news schema before starting these workers.
+# Combine with compose.pipeline.yaml and compose.documents.yaml; init the news schema before starting these workers.
 services:
   news-collector:
     build: .
     profiles: [news]
     restart: on-failure:3
-    env_file: ${NEWS_ENV_FILE:-.env.news.local}
+    env_file:
+      - ${NEWS_ENV_FILE:-.env.news.local}
+      - ${DOCUMENTS_ENV_FILE:-.env.documents.local}
     environment:
-      MYSQL_HOST: mysql
-      MYSQL_PORT: 3306
+      DOCUMENT_PG_HOST: postgres
+      DOCUMENT_PG_PORT: 5432
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     volumes:
       - ./config/news-targets.example.json:/app/news-targets.json:ro
     command: [python, -m, imhear_market_data.news, collect, --targets, /app/news-targets.json]
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
     stop_grace_period: 40s
   news-publisher:
     build: .
     profiles: [news]
     restart: on-failure:3
-    env_file: ${NEWS_ENV_FILE:-.env.news.local}
+    env_file:
+      - ${NEWS_ENV_FILE:-.env.news.local}
+      - ${DOCUMENTS_ENV_FILE:-.env.documents.local}
     environment:
-      MYSQL_HOST: mysql
-      MYSQL_PORT: 3306
+      DOCUMENT_PG_HOST: postgres
+      DOCUMENT_PG_PORT: 5432
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     command: [python, -m, imhear_market_data.news, publish, --create-topic]
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
       kafka:
         condition: service_started

@@ -9,6 +9,43 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: imhear_documents_test
+          MYSQL_USER: documents_ci
+          MYSQL_PASSWORD: isolated-ci-only
+          MYSQL_ROOT_PASSWORD: isolated-ci-root-only
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1"
+          --health-interval 5s --health-timeout 3s --health-retries 30
+      postgres:
+        image: postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+        env:
+          POSTGRES_DB: imhear_documents_test
+          POSTGRES_USER: documents_ci
+          POSTGRES_PASSWORD: isolated-ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U documents_ci -d imhear_documents_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DOCUMENTS_COPY_INTEGRATION: "1"
+      DOCUMENTS_INTEGRATION: "1"
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: "3306"
+      MYSQL_DATABASE: imhear_documents_test
+      MYSQL_USER: documents_ci
+      MYSQL_PASSWORD: isolated-ci-only
+      DOCUMENTS_PG_INTEGRATION: "1"
+      DOCUMENT_PG_HOST: 127.0.0.1
+      DOCUMENT_PG_PORT: "5432"
+      DOCUMENT_PG_DATABASE: imhear_documents_test
+      DOCUMENT_PG_USER: documents_ci
+      DOCUMENT_PG_PASSWORD: isolated-ci-only
+      DOCUMENT_PG_SSLMODE: disable
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2

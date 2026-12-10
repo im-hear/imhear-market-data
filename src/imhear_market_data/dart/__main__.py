@@ -12,10 +12,10 @@ from dotenv import load_dotenv
 
 from imhear_market_data.core.document_worker import RunContext
 from imhear_market_data.dart.client import DartClient, DartError
-from imhear_market_data.dart.storage import TOPIC, DartStore, migrate
+from imhear_market_data.dart.postgres import TOPIC, DartStore, migrate
 from imhear_market_data.dart.targets import load_targets
 from imhear_market_data.dart.worker import collect
-from imhear_market_data.storage import connect
+from imhear_market_data.documents.postgres import connect
 
 
 def main(argv=None):
