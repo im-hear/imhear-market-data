@@ -26,7 +26,7 @@
 - [x] watch CLI/기업별 실패·재시도·예산·종료 HTTP fixture 테스트 red → 기존 collector 연결 → green → 커밋
 - [x] Compose 기본 watch600/운영 설정/문서와 관측 연결 → 전체 회귀·성능·패키지·Docker 검증
 - [x] 실제 DB v3 적용/100개 기업 수집/중복 재처리·일정 보존 확인 → 운영 시작/증거 기록
-- [ ] 전체 브랜치 리뷰·수정·한글 커밋·푸시·develop PR
+- [x] 전체 브랜치 리뷰·수정·한글 커밋·푸시·develop PR
 
 ## Files and Interfaces
 - news/universe.py: select_top_companies(pages, allowed, limit=100) -> targets/evidence, fixed-rank validation.

@@ -5,8 +5,8 @@
 
 ## 기능·배포
 
-- Windows 전체: PostgreSQL/MySQL 통합 플래그와 전용 *_test DB에서 308 통과, 21 건너뜀.
-- Linux Docker 전체: 307 통과, 22 건너뜀. 컨테이너 안 Docker CLI가 없어 Compose 렌더링 검사1개가 추가로 건너뛰어졌다. 호스트에서는 해당 검사 통과.
+- Windows 전체: PostgreSQL/MySQL 통합 플래그와 전용 *_test DB에서 318 통과, 21 건너뜀.
+- Linux Docker 전체: 317 통과, 22 건너뜀. 컨테이너 안 Docker CLI가 없어 Compose 렌더링 검사1개가 추가로 건너뛰어졌다. 호스트에서는 해당 검사 통과.
 - 기존 FastAPI/Starlette의 httpx deprecation 경고1개는 남아 있다.
 - Ruff check/format 통과. wheel/sdist 빌드 통과.
 - wheel에 top100 JSON과 PostgreSQL v3 SQL 포함 확인.
@@ -55,3 +55,12 @@ uv run python tools/benchmark_news_schedule.py docs/evidence/news-schedule-perfo
 [변경 후 원천 표본](evidence/news-source-performance-2026-12-14.json).
 
 개인별 알림, 기사 본문·AI 요약·임베딩, 장기간 공백 자동 백필은 검증 대상이 아니다.
+
+## 최종 리뷰 보완과 재검증 (c24863c)
+
+- 리뷰에서 재시작 cooldown, 자정 예산, 503 대기, 긴 공백, 유휴 재연결 예산, 진행 중 대상 승계, 중단 코드의 경계를 재현했다. 추가 회귀9개가 실패하는 것을 확인한 뒤 수정했다. HTTP 직전 세션 확인 테스트도 추가했다.
+- 새 v4는 이미 적용한 v3를 수정하지 않고 추가한다. 기존 기사/Outbox 데이터는 삭제하지 않았다.
+- 최종 Windows318 통과/21 건너뜀, Linux317 통과/22 건너뜀. Ruff와 wheel/sdist 및 Docker 이미지 빌드 통과. wheel에 v4 SQL 포함 확인.
+- 최종 일정100개 p95 822.57ms, 기사100개 p95 931.01ms, 발행 중 원천 저장 p95 12.85ms 및 차단0/5. 기준 develop 930.95ms와 비교해 기존 예산 이내이며 성능 개선 주장은 하지 않는다. [최종 원천 표본](evidence/news-source-final-performance-2026-12-14.json).
+- 실제 수집기는 첫 적재 이후 다음10분 주기에도 실행됐다. v4 스키마 적용 후 새 이미지로 교체했고, 중복 리더 차단·재시작 후 일정100개 보존을 다시 확인했다.
+- 긴 공백은 보수적인 바깥 경계로 기록하며 백필 검증 후 명시 해제한다. 불확실한 진행 중 대상은 최대30분 보류한다. 공급자 GET의 exactly-once는 보장하지 않으며 저장 멱등성을 유지한다.
