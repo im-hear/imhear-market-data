@@ -5,7 +5,7 @@
 - 순수 정책 테스트는 모듈 미구현 실패를 먼저 확인한 뒤32개를 통과시켰다. 이후2026년 전체17개 평일 휴장과 연도 경계를 추가했다.
 - 통합 회귀4개에서 기본 CLI·시간대별 성공/재시도·완료 대상 재계산·오류/진행 중 보류 보존 실패를 재현한 뒤 수정했다.
 - Windows 실제 PostgreSQL/MySQL 전체359 통과/21 건너뜀.
-- Linux 격리 컨테이너355 통과/22 건너뜀. Docker CLI가 없는 컨테이너에서 Compose 검사1개가 추가로 건너뛰며 호스트에서는 통과했다.
+- Linux 격리 컨테이너358 통과/22 건너뜀. Docker CLI가 없는 컨테이너에서 Compose 검사1개가 추가로 건너뛰며 호스트에서는 통과했다.
 - Ruff check/format, wheel/sdist와 Docker 이미지 빌드 통과. wheel에 polling.json·대상 목록·v4 SQL 포함을 확인했다.
 - 기존 Starlette/httpx deprecation 경고1건은 남아 있다.
 - CLI 잘못된 설정은 제공자/DB 접속 전 오류, Compose 설정 마운트는 읽기 전용이다.
@@ -36,3 +36,11 @@ AI 요약 응답은 [제공 확인 기록](news-ai-summary-availability.md)에 �
 기존 v1~v4 이력은 보존하고 v5에 last_completed_at만 추가한다.
 gap/capped를 전체 수집 성공으로 바꾸지 않으며 진행 중 보류도 유지한다.
 기존 불확실한 legacy gap/capped의 실제 완료 시각은 추측하지 않고 기존 기한을 보존한다.
+
+## 실제 운영 적용
+
+2026-12-14 20:05 KST 새 이미지로 교체했다. v5 적용 후 기존 완료100개 대상이 새 정책으로 재계산됐다.
+실행 로그는 overnight/3600초이며 다음 기한은100개 모두21:00 KST였다. 오류/정지 대상0개, 설정 마운트 읽기 전용을 확인했다.
+[운영 증거](evidence/news-time-bands-runtime-2026-12-14.json). 원천·Outbox를 삭제하지 않았고 다른 수집기는 유지했다.
+실제 저장된 최신 검색 응답도 title/link/originallink/description/pubDate만 포함하며, provider-search-snippet 저장을 확인했다.
+최종 Linux358 통과/22 건너뜀, Windows359 통과/21 건너뜀과 v5 포함 wheel을 확인했다.
