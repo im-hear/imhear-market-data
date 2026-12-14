@@ -1,0 +1,20 @@
+{
+  "scenario": "100 due targets, started/succeeded transactions, no HTTP",
+  "observedAt": "2026-12-14T08:41:47.562917+00:00",
+  "databaseVersion": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "warmupBatches": 1,
+  "sampleCount": 5,
+  "targetsPerBatch": 100,
+  "samplesMs": [
+    806.6679999997177,
+    709.5336000002135,
+    686.9908999997278,
+    658.1200000000536,
+    661.3962000001266
+  ],
+  "p50Ms": 686.9908999997278,
+  "p95Ms": 806.6679999997177,
+  "p95Method": "nearest rank; five samples = maximum, not a production SLA",
+  "budgetP95Ms": 2000,
+  "passed": true
+}

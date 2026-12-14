@@ -21,11 +21,11 @@
 - 중단·capped·긴 공백은 완전한 수집 성공으로 표시하지 않아야 함.
 
 ## Tasks
-- [ ] 100개 기업 순위 필터/중복/출처 검증 테스트 red → universe.py 및 운영 목록 생성 → green → 커밋
-- [ ] 일정 v3/상태 저장/lock/일정 계산 테스트 red → schedule_store.py와 scheduler.py 구현 → 실제 PG green → 커밋
-- [ ] watch CLI/기업별 실패·재시도·예산·종료 HTTP fixture 테스트 red → 기존 collector 연결 → green → 커밋
-- [ ] Compose 기본 watch600/운영 설정/문서와 관측 연결 → 전체 회귀·성능·패키지·Docker 검증
-- [ ] 실제 DB v3 적용/100개 기업 수집/중복 재처리·일정 보존 확인 → 운영 시작/증거 기록
+- [x] 100개 기업 순위 필터/중복/출처 검증 테스트 red → universe.py 및 운영 목록 생성 → green → 커밋
+- [x] 일정 v3/상태 저장/lock/일정 계산 테스트 red → schedule_store.py와 scheduler.py 구현 → 실제 PG green → 커밋
+- [x] watch CLI/기업별 실패·재시도·예산·종료 HTTP fixture 테스트 red → 기존 collector 연결 → green → 커밋
+- [x] Compose 기본 watch600/운영 설정/문서와 관측 연결 → 전체 회귀·성능·패키지·Docker 검증
+- [x] 실제 DB v3 적용/100개 기업 수집/중복 재처리·일정 보존 확인 → 운영 시작/증거 기록
 - [ ] 전체 브랜치 리뷰·수정·한글 커밋·푸시·develop PR
 
 ## Files and Interfaces
