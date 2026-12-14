@@ -74,3 +74,9 @@ def test_document_workers_receive_only_their_required_credentials(tmp_path):
         assert keys & providers == expected, worker
         assert "DOCUMENT_PG_PASSWORD" in keys, worker
     assert "POSTGRES_PASSWORD" in services["postgres"]["environment"]
+
+    collector = services["news-collector"]
+    assert "--schedule" in collector["command"] and "--interval" not in collector["command"]
+    assert any(
+        v["target"] == "/app/news-polling.json" and v["read_only"] for v in collector["volumes"]
+    )

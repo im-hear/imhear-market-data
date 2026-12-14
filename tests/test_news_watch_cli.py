@@ -46,3 +46,10 @@ def test_interrupted_watch_once_is_not_reported_as_success(monkeypatch, capsys):
     monkeypatch.setattr(cli, "run_watch", stopped)
     assert cli.main(["watch", "--once"]) == 130
     assert json.loads(capsys.readouterr().out)["status"] == "stopped"
+
+
+def test_invalid_schedule_file_is_rejected_before_connecting(tmp_path, capsys):
+    path = tmp_path / "bad.json"
+    path.write_text("{}", encoding="utf-8")
+    assert cli.main(["watch", "--schedule", str(path), "--once"]) == 2
+    assert json.loads(capsys.readouterr().err)["code"] == "INVALID_CONFIGURATION"

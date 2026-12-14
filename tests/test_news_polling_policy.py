@@ -107,3 +107,34 @@ def test_synthetic_daily_slots_match_the_proposed_request_budget():
 def test_naive_clock_is_rejected():
     with pytest.raises(ValueError):
         read_policy(DEFAULT_CONFIG).next_run(datetime(2026, 12, 14, 8))
+
+
+def test_verified_2026_weekday_exchange_closures():
+    from imhear_market_data.news.polling import exchange_closures
+
+    expected = {
+        "2026-01-01",
+        "2026-02-16",
+        "2026-02-17",
+        "2026-02-18",
+        "2026-03-02",
+        "2026-05-01",
+        "2026-05-05",
+        "2026-05-25",
+        "2026-06-03",
+        "2026-07-17",
+        "2026-08-17",
+        "2026-09-24",
+        "2026-09-25",
+        "2026-10-05",
+        "2026-10-09",
+        "2026-12-25",
+        "2026-12-31",
+    }
+    assert {d.isoformat() for d in exchange_closures(2026) if d.weekday() < 5} == expected
+
+
+def test_year_boundary_keeps_the_new_year_closed_day_schedule():
+    policy = read_policy()
+    assert policy.next_run(stamp("2026-12-31T23:30:00")) == stamp("2027-01-01T00:00:00")
+    assert policy.interval_at(stamp("2027-01-01T09:00:00")) == 3600

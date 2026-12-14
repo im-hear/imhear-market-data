@@ -104,3 +104,6 @@ API HUB에서 발급한 키를 추적하지 않는 로컬 설정 또는 실행 �
 
 [100개 기업 수집기 운영](docs/news-collector.md): 최근 2시간 겹침 조회, 기업별 일정·오류 재시도,
 일일 요청 예산, PostgreSQL/Outbox 적재를 지원한다. 사용자별 알림은 후속 작업이다.
+
+뉴스 수집 주기는 [시간대·KRX 휴장일 설정](docs/news-polling-policy.md)을 기본으로 사용한다.
+AI 요약 응답 제공 여부와 검색 설명의 차이는 [확인 기록](docs/news-ai-summary-availability.md)을 참고한다.

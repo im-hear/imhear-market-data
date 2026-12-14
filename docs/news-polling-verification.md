@@ -1,0 +1,30 @@
+# 시간대별 수집 검증 · 2026-12-14
+
+기존 PR44의 a9890ff 이후 변경이며 기존 PostgreSQL v1~v4와 원천/Outbox를 보존한다.
+
+- 순수 정책 테스트는 모듈 미구현 실패를 먼저 확인한 뒤32개를 통과시켰다. 이후2026년 전체17개 평일 휴장과 연도 경계를 추가했다.
+- 통합 회귀4개에서 기본 CLI·시간대별 성공/재시도·완료 대상 재계산·오류/진행 중 보류 보존 실패를 재현한 뒤 수정했다.
+- Windows 실제 PostgreSQL/MySQL 전체356 통과/21 건너뜀.
+- Linux 격리 컨테이너355 통과/22 건너뜀. Docker CLI가 없는 컨테이너에서 Compose 검사1개가 추가로 건너뛰며 호스트에서는 통과했다.
+- Ruff check/format, wheel/sdist와 Docker 이미지 빌드 통과. wheel에 polling.json·대상 목록·v4 SQL 포함을 확인했다.
+- 기존 Starlette/httpx deprecation 경고1건은 남아 있다.
+- CLI 잘못된 설정은 제공자/DB 접속 전 오류, Compose 설정 마운트는 읽기 전용이다.
+
+## 측정
+
+Python3.13/Windows + Docker PostgreSQL17.12, 전용 *_test DB, 외부 제공자 호출 없음.
+워밍업1회·측정5회, 5표본 nearest-rank p95는 최댓값이며 운영 SLA는 아니다.
+[원시 표본](evidence/news-polling-performance-2026-12-14.json), tools/benchmark_news_polling.py로 재현한다.
+
+| 시나리오 | 결과p95 | 목표·판정 |
+| --- | --- | --- |
+| 기존 고정 주기 계산10000개 | 16.19ms | 비교 기준 |
+| 시간대·달력 정책 계산10000개 | 83.41ms | 250ms 미만 통과 |
+| PostgreSQL 완료 대상100개 일정 재계산 | 14.72ms | 2초 미만 통과 |
+
+달력 계산 비용은 추가되지만 정한 예산 이내다. 이 계산을 원천 저장 성능 개선으로 주장하지 않는다.
+원천 적재·Outbox 저장 경로는 변경하지 않았다.
+예상 평일7300/휴장일2400회는 기업당1페이지 가정의 이론값이며 실제 I/O 감소율을 측정한 값이 아니다.
+
+AI 요약 응답은 [제공 확인 기록](news-ai-summary-availability.md)에 남겼다.
+현재 API에는 별도 AI 요약 필드가 없어 신규 AI 요약을 저장하지 않았고 제공 패시지 저장은 유지한다.
