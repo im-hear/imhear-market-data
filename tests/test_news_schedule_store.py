@@ -88,3 +88,20 @@ def test_closed_worker_connection_releases_its_leader_lock(state):
     assert leader.acquire()
     other.close()
     assert store.acquire()
+
+
+def test_inflight_claim_delays_takeover_but_expires(state):
+    store, targets = state
+    assert store.acquire()
+    store.register(NOW)
+    item = store.due(NOW)[0]
+    store.started(item, NOW)
+    store.release()
+    other = connect()
+    try:
+        successor = ScheduleStore(other, targets)
+        assert successor.acquire()
+        assert "005930" not in [r["symbol"] for r in successor.due(NOW + timedelta(seconds=1))]
+        assert "005930" in [r["symbol"] for r in successor.due(NOW + timedelta(seconds=1801))]
+    finally:
+        other.close()

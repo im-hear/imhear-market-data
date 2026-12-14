@@ -17,11 +17,19 @@ from imhear_market_data.core.http_retry import retry_after
 
 
 class NewsError(RuntimeError):
-    def __init__(self, code: str, *, retryable: bool = False, retry_after: float = 0):
+    def __init__(
+        self,
+        code: str,
+        *,
+        retryable: bool = False,
+        retry_after: float = 0,
+        reset_at: datetime | None = None,
+    ):
         super().__init__(f"News collection failed ({code})")
         self.code = code
         self.retryable = retryable
         self.retry_after = retry_after
+        self.reset_at = reset_at
 
 
 class PlainText(HTMLParser):
@@ -134,7 +142,16 @@ class Page:
 class NewsClient:
     ENDPOINT = "https://naverapihub.apigw.ntruss.com/search/v1/news"
 
-    def __init__(self, client_id: str, secret: str, *, client=None, reserve=None, sleep=time.sleep):
+    def __init__(
+        self,
+        client_id: str,
+        secret: str,
+        *,
+        client=None,
+        reserve=None,
+        sleep=time.sleep,
+        before_request=None,
+    ):
         if not client_id or not secret or len(client_id) > 256 or len(secret) > 256:
             raise ValueError("NAVER API HUB credentials are required")
         if any(c.isspace() for c in client_id + secret):
@@ -143,6 +160,7 @@ class NewsClient:
         self._client = client or httpx.Client(timeout=20, follow_redirects=False, trust_env=False)
         self._sleep = sleep
         self._reserve = reserve or (lambda: None)
+        self._before_request = before_request or (lambda: None)
 
     def close(self):
         self._client.close()
@@ -154,6 +172,7 @@ class NewsClient:
             cause = None
             self._reserve()
             self._sleep(0.5)
+            self._before_request()
             try:
                 with self._client.stream(
                     "GET",

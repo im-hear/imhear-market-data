@@ -30,8 +30,8 @@ uv run --env-file .env.documents.local python -m imhear_market_data.news --env-f
 uv run --env-file .env.documents.local python -m imhear_market_data.news --env-file .env.news.local watch
 ```
 
-`init`은 기존 news v1/v2를 보존하고 v3 일정 테이블만 추가한다. 먼저 실행한다.
-`--once`는 현재 기한이 된 대상만 한 번 처리한다. 실패·상한 도달이 있으면 종료 코드2,
+`init`은 기존 news v1/v2를 보존하고 v3 일정 테이블과 v4 공급자 대기·공백 상태를 추가한다. 먼저 실행한다.
+`--once`는 현재 기한이 된 대상만 한 번 처리한다. 실패·상한 도달·미복구 공백·공급자 대기가 있으면 종료 코드2,
 모두 성공하거나 아직 실행 시각 전이면0이다.
 
 Docker에서는 `compose.pipeline.yaml`, `compose.documents.yaml`, `compose.news.yaml`을 합친다.
@@ -47,7 +47,7 @@ docker compose --env-file .env.news.local -p imhear-data-v1 -f compose.pipeline.
 PostgreSQL이 먼저 정상이어야 한다. 다른 서비스/볼륨을 내리지 않는다.
 수집기만 시작하며 Publisher는 별도로 선택한다. 수집기 재시작 정책은 `on-failure:3`이다.
 정상 중지 후 재개하려면 다시 `up -d news-collector`한다.
-SIGTERM은 정리 후 종료하고 세션 잠금이 해제된다. 재개해도 저장된 다음 실행 시각은 유지된다.
+SIGTERM은 정리 후 종료하고 세션 잠금이 해제된다. 일회성 watch 중단은 종료 코드130이며 정상 완료와 구분한다. 재개해도 저장된 다음 실행 시각은 유지된다.
 
 ## 실패와 복구
 
@@ -59,7 +59,7 @@ SIGTERM은 정리 후 종료하고 세션 잠금이 해제된다. 재개해도 �
 | DB 세션 손실 | 같은 연결의 leader 잠금도 상실; 연결을 정리하고 제한된 전역 재시도 |
 | 중복 수집기 실행 | advisory lock을 얻지 못한 수집기는 API 요청 전 종료 |
 | 로컬 일일 예산 소진 | 다음 한국 자정까지 전체 대기 |
-| HTTP429 | Retry-After와 기본 간격 중 긴 시간만큼 전체 대기; 과도한 대기값은 설정 오류로 종료 |
+| HTTP429 | Retry-After와 기본 간격 중 긴 시간만큼 전체 대기; 24시간 초과 대기값은 전체를 영속 정지하고 원인 확인 후 명시 재개 |
 | 검색 상한 도달 | `coverage=capped`, 부분 결과와 Outbox는 보존, 마지막 성공 시각 갱신 안 함 |
 
 페이지 저장·Outbox·checkpoint는 기존 트랜잭션을 사용한다.
@@ -93,3 +93,45 @@ leader 경합, 예산과 한국 자정, 429 대기, capped와 커밋 후 재처�
 `tools/benchmark_news_schedule.py`는 외부 호출 없이 대상100개의 일정 조회와 상태 저장을 측정한다.
 기존 `tools/benchmark_documents.py`는 원천 저장/중복 재생 성능을 측정한다.
 실제 수집·성능 결과는 별도 증거 파일에 기록하며 합성 측정과 구분한다.
+
+## 재시작·공백 경계 (v4)
+
+v3는 실제 DB에 적용된 이력이 있어 수정하지 않고 v4를 추가했다.
+앱 키 해시별 `naver_news_collector_control`에 공급자 대기를 저장한다.
+리더가 바뀌거나 targets 목록에 새 기업이 추가돼도 같은 앱의 429 대기를 건너뛰지 않는다.
+24시간 초과 Retry-After는 `blocked=true`로 운영자 확인 전까지 호출하지 않는다.
+원인 확인 후 수집기를 중지하고 `watch --reset-errors`로 재개한다.
+기한이 남은 일반 cooldown은 이 옵션으로 지우지 않는다.
+
+일시적인 HTTP5xx의 인라인 재시도 상한과 일정 재시도를 구분한다.
+503 Retry-After60은 기업을 영구 정지하지 않고 최소60초 후 재시도한다.
+일일 예산 오류에는 차단한 한국 날짜의 자정 시각이 들어가므로,
+자정을 넘겨 오류를 받아도 새날을 통째로 쉬지 않는다.
+
+기업 조회 시작 시 30분 동안 해당 대상을 보류한다. 정상 결과/대상 오류는 이를 실제 다음 실행 시각으로 교체한다.
+갑작스러운 프로세스 종료·리더 승계에서는 완료를 못 본 대상이 최대30분 뒤 재시도될 수 있다.
+HTTP 직전에도 같은 DB 세션을 확인한다. 이미 진행 중인 외부 GET을 원자적으로 취소할 수는 없으므로
+공급자 조회의 exactly-once를 보장하지 않는다. 원천·Outbox 저장은 기존 멱등성으로 보호한다.
+
+마지막 관측 범위와 다음2시간 조회 사이 공백은 `gap_start/gap_end`에 보존하고 `coverage=gap`,
+주기 집계 `outcome=partial`로 표시한다. 이후 정상 조회만으로 공백이나 이전 전체 성공 시각을 지우지 않는다.
+여러 공백이 생기면 두 필드는 모든 미확인 구간을 포함한 바깥 경계다. 구간 사이에도 데이터가 있을 수 있다.
+기존 collect 명령으로 백필해도 이 경고는 자동 해제되지 않는다.
+운영자가 해당 기업의 경계 전 구간을 백필·검증한 후에만 아래와 같이 명시 해제한다.
+
+```sql
+-- 수집기를 중지하고 해당 종목/검색어의 gap_start~gap_end 복구를 확인한 후 실행
+UPDATE naver_news_collection_state
+SET gap_start=NULL, gap_end=NULL
+WHERE symbol='<검증한 종목코드>' AND search_query='<검증한 검색어>';
+```
+
+해제 후 다음 정상 watch가 coverage와 마지막 전체 성공 시각을 갱신한다.
+v3 이력에는 정확한 조회 시작 경계가 없어 첫 v4 관측 전에는 이전 성공 완료 시각을 공백 탐지의 기준으로 사용한다.
+앱 대기 상태도 함께 확인한다.
+
+```sql
+SELECT paused_until, blocked, reason FROM naver_news_collector_control;
+SELECT symbol, gap_start, gap_end, last_window_end
+FROM naver_news_collection_state WHERE gap_start IS NOT NULL;
+```

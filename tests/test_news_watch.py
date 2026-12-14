@@ -8,6 +8,7 @@ import psycopg
 import pytest
 from test_news_postgres import db  # noqa: F401
 
+from imhear_market_data.documents.postgres import connect
 from imhear_market_data.news.client import NewsClient, NewsError
 from imhear_market_data.news.postgres import NewsStore
 from imhear_market_data.news.schedule_store import ScheduleStore
@@ -29,6 +30,8 @@ def context(db):  # noqa: F811 - fixture imported from the PostgreSQL regression
         {"symbol": "000660", "query": "second-" + suffix},
     ]
     state = ScheduleStore(db, targets)
+    with db.transaction():
+        db.execute("DELETE FROM naver_news_collector_control WHERE app_hash=%s", (state.app_hash,))
     assert state.acquire()
     state.register(NOW)
     store = NewsStore(db)
@@ -38,6 +41,9 @@ def context(db):  # noqa: F811 - fixture imported from the PostgreSQL regression
     finally:
         state.release()
         with db.transaction():
+            db.execute(
+                "DELETE FROM naver_news_collector_control WHERE app_hash=%s", (state.app_hash,)
+            )
             db.execute(
                 "DELETE FROM naver_news_collection_state WHERE job_key=ANY(%s)", (state.keys,)
             )
@@ -197,7 +203,7 @@ def test_source_commit_before_schedule_failure_is_replayed_idempotently(context,
     source = client(lambda request: httpx.Response(200, json=response()))
     original = state.succeeded
 
-    def failed(*args):
+    def failed(*args, **kwargs):
         raise psycopg.OperationalError("private-storage-failure")
 
     monkeypatch.setattr(state, "succeeded", failed)
@@ -265,5 +271,106 @@ def test_capped_results_do_not_advance_success_watermark(context):
             assert all(
                 r["last_succeeded_at"] is None and r["coverage"] == "capped" for r in records
             )
+    finally:
+        source.close()
+
+
+@pytest.mark.parametrize("wait", ["1800", "90000"])
+def test_quota_cooldown_survives_new_leader_and_target_configuration(context, wait):
+    state, store, emit, logs = context
+    calls = []
+    source = client(
+        lambda request: (calls.append(1), httpx.Response(429, headers={"Retry-After": wait}))[1]
+    )
+    try:
+        collect_due(state, store, source, WatchSettings(), clock=lambda: NOW, emit=emit)
+        state.release()
+        other = connect()
+        try:
+            restarted = ScheduleStore(other, [{"symbol": "035420", "query": "new-target"}])
+            assert restarted.acquire()
+            restarted.register(NOW + timedelta(seconds=1))
+            blocked = collect_due(
+                restarted,
+                NewsStore(other),
+                source,
+                WatchSettings(),
+                clock=lambda: NOW + timedelta(seconds=1),
+                emit=emit,
+            )
+            assert blocked["attempted"] == 0 and len(calls) == 1
+            with other.transaction():
+                other.execute(
+                    "DELETE FROM naver_news_collection_state WHERE job_key=ANY(%s)",
+                    (restarted.keys,),
+                )
+        finally:
+            other.close()
+    finally:
+        source.close()
+
+
+def test_503_long_inline_delay_is_scheduled_without_quarantining_target(context):
+    state, store, emit, logs = context
+
+    def handle(request):
+        if request.url.params["query"].startswith("first"):
+            return httpx.Response(503, headers={"Retry-After": "60"})
+        return httpx.Response(200, json=response())
+
+    source = client(handle)
+    try:
+        result = collect_due(state, store, source, WatchSettings(), clock=lambda: NOW, emit=emit)
+        assert result["failed"] == 1 and result["succeeded"] == 1
+        row = state.due(NOW + timedelta(seconds=60))[0]
+        assert row["symbol"] == "005930" and row["next_run_at"] == NOW + timedelta(seconds=60)
+    finally:
+        source.close()
+
+
+def test_long_outage_is_persistently_visible_after_current_window_success(context):
+    state, store, emit, logs = context
+    source = client(lambda request: httpx.Response(200, json=response()))
+    try:
+        collect_due(state, store, source, WatchSettings(), clock=lambda: NOW, emit=emit)
+        later = NOW + timedelta(hours=3)
+        result = collect_due(state, store, source, WatchSettings(), clock=lambda: later, emit=emit)
+        assert result["gaps"] == 2
+        with store.db.transaction():
+            row = store.db.execute(
+                "SELECT * FROM naver_news_collection_state WHERE job_key=%s", (state.keys[0],)
+            ).fetchone()
+        assert row["gap_start"] == NOW and row["gap_end"] == NOW + timedelta(hours=1)
+        assert row["coverage"] == "gap" and row["last_succeeded_at"] == NOW
+        again = collect_due(
+            state,
+            store,
+            source,
+            WatchSettings(),
+            clock=lambda: later + timedelta(seconds=600),
+            emit=emit,
+        )
+        assert again["gaps"] == 2
+    finally:
+        source.close()
+
+
+def test_previous_day_budget_error_does_not_skip_new_korean_day(context):
+    state, store, emit, logs = context
+    reset = datetime(2026, 12, 10, 15, tzinfo=UTC)
+    source = client(
+        lambda request: httpx.Response(200, json=response()),
+        reserve=lambda: (_ for _ in ()).throw(NewsError("local-daily-budget", reset_at=reset)),
+    )
+    try:
+        result = collect_due(
+            state,
+            store,
+            source,
+            WatchSettings(),
+            clock=lambda: reset + timedelta(milliseconds=1),
+            emit=emit,
+        )
+        assert result["paused_until"] <= reset + timedelta(seconds=1)
     finally:
         source.close()

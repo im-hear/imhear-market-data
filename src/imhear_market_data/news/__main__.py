@@ -152,7 +152,7 @@ def main(argv=None):
             time.sleep(delay)
     except KeyboardInterrupt:
         run.emit("stopped")
-        return 0
+        return 130 if args.command == "watch" and args.once else 0
     except Exception as exc:
         run.failed(exc)
         return 2

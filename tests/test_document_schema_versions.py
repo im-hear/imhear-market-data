@@ -92,6 +92,7 @@ def test_version_one_upgrades_to_json_and_checksums_are_versioned(tmp_path):
             ("news", 1),
             ("news", 2),
             ("news", 3),
+            ("news", 4),
         ]
         assert all(r["checksum"] == checksums[r["domain"]] for r in versions if r["version"] == 1)
         db.commit()
@@ -102,7 +103,7 @@ def test_version_one_upgrades_to_json_and_checksums_are_versioned(tmp_path):
         for version in (1, 2):
             with pytest.raises(ValueError, match="checksum"):
                 migrate_schema(db, "dart", changed, version=version)
-        assert db.execute("SELECT count(*) AS n FROM document_schema").fetchone()["n"] == 5
+        assert db.execute("SELECT count(*) AS n FROM document_schema").fetchone()["n"] == 6
         db.rollback()
         # A deliberately slow schema migration must receive its own bounded budget.
         slow = tmp_path / "slow.sql"

@@ -2,6 +2,7 @@
 
 import hashlib
 import re
+from datetime import timedelta
 
 from psycopg.pq import TransactionStatus
 
@@ -10,11 +11,12 @@ from imhear_market_data.news.client import target
 
 
 class ScheduleStore:
-    def __init__(self, db, targets):
+    def __init__(self, db, targets, *, app_id=""):
         if db.info.transaction_status != TransactionStatus.IDLE:
             raise ValueError("ScheduleStore requires an idle dedicated connection")
         self.db = db
         self.targets = targets
+        self.app_hash = hashlib.sha256(app_id.encode()).hexdigest()
         self.keys = []
         for row in targets:
             target(row["symbol"], row["query"])
@@ -41,6 +43,11 @@ class ScheduleStore:
 
     def register(self, now, *, reset_errors=False):
         with self.db.transaction():
+            if reset_errors:
+                self.db.execute(
+                    "DELETE FROM naver_news_collector_control WHERE app_hash=%s AND blocked",
+                    (self.app_hash,),
+                )
             with self.db.cursor() as cur:
                 cur.executemany(
                     "INSERT INTO naver_news_collection_state "
@@ -87,37 +94,74 @@ class ScheduleStore:
         with self.db.transaction():
             self.db.execute("SELECT 1")
 
-    def started(self, row, now):
+    def cooldown(self, now):
+        with self.db.transaction():
+            row = self.db.execute(
+                "SELECT * FROM naver_news_collector_control WHERE app_hash=%s", (self.app_hash,)
+            ).fetchone()
+        if row and row["blocked"]:
+            return now + timedelta(seconds=600)
+        return (
+            row["paused_until"]
+            if row and row["paused_until"] and row["paused_until"] > now
+            else None
+        )
+
+    def pause(self, until, code):
         with self.db.transaction():
             self.db.execute(
-                "UPDATE naver_news_collection_state SET last_started_at=%s WHERE job_key=%s",
-                (now, row["job_key"]),
+                "INSERT INTO naver_news_collector_control (app_hash,paused_until,blocked,reason) "
+                "VALUES (%s,%s,%s,%s) ON CONFLICT(app_hash) DO UPDATE SET "
+                "paused_until=GREATEST(naver_news_collector_control.paused_until,EXCLUDED.paused_until),"
+                "blocked=naver_news_collector_control.blocked OR EXCLUDED.blocked,"
+                "reason=EXCLUDED.reason",
+                (self.app_hash, until, until is None, code),
             )
 
-    def succeeded(self, row, now, next_run, result):
+    def started(self, row, now, *, window_start=None):
+        previous = row.get("last_window_end") or row.get("last_succeeded_at")
+        gap = previous if previous and window_start and previous < window_start else None
         with self.db.transaction():
             self.db.execute(
+                "UPDATE naver_news_collection_state SET last_started_at=%s,next_run_at=%s,"
+                "gap_start=CASE WHEN %s::timestamptz IS NULL THEN gap_start "
+                "ELSE LEAST(gap_start,%s) END,"
+                "gap_end=CASE WHEN %s::timestamptz IS NULL THEN gap_end "
+                "ELSE GREATEST(gap_end,%s) END WHERE job_key=%s",
+                (now, now + timedelta(seconds=1800), gap, gap, gap, window_start, row["job_key"]),
+            )
+
+    def succeeded(self, row, now, next_run, result, *, window_end=None):
+        with self.db.transaction():
+            return self.db.execute(
                 "UPDATE naver_news_collection_state SET next_run_at=%s,"
-                "last_succeeded_at=CASE WHEN %s='capped' THEN last_succeeded_at ELSE %s END,"
-                "failures=0,last_error_code=NULL,coverage=%s,observed=%s,changed=%s,events=%s "
-                "WHERE job_key=%s",
+                "last_succeeded_at=CASE WHEN %s='capped' OR gap_start IS NOT NULL "
+                "THEN last_succeeded_at ELSE %s END,"
+                "last_window_end=CASE WHEN %s='capped' THEN last_window_end ELSE %s END,"
+                "failures=0,last_error_code=NULL,coverage=CASE WHEN %s='capped' THEN 'capped' "
+                "WHEN gap_start IS NOT NULL THEN 'gap' ELSE %s END,"
+                "observed=%s,changed=%s,events=%s "
+                "WHERE job_key=%s RETURNING coverage,gap_start,gap_end",
                 (
                     next_run,
                     result["coverage"],
                     now,
+                    result["coverage"],
+                    window_end or now,
+                    result["coverage"],
                     result["coverage"],
                     result["observed"],
                     result["changed"],
                     result["events"],
                     row["job_key"],
                 ),
-            )
+            ).fetchone()
 
     def failed(self, row, now, code, next_run):
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", code):
             raise ValueError("Unsafe collector error code")
         with self.db.transaction():
-            self.db.execute(
+            return self.db.execute(
                 "UPDATE naver_news_collection_state SET next_run_at=%s,"
                 "failures=failures+1,last_error_code=%s WHERE job_key=%s",
                 (next_run, code, row["job_key"]),

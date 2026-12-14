@@ -37,3 +37,12 @@ def test_watch_invalid_configuration_is_safe_and_has_no_database_access(args, ca
     assert cli.main(["watch", "--once", *args]) == 2
     error = json.loads(capsys.readouterr().err.splitlines()[-1])
     assert error["code"] == "INVALID_CONFIGURATION"
+
+
+def test_interrupted_watch_once_is_not_reported_as_success(monkeypatch, capsys):
+    def stopped(*args):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli, "run_watch", stopped)
+    assert cli.main(["watch", "--once"]) == 130
+    assert json.loads(capsys.readouterr().out)["status"] == "stopped"

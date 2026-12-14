@@ -9,7 +9,7 @@
 
 ## Global Constraints
 - 최종 사용자 범위는 수집까지만, Java/frontend 변경 없음.
-- PostgreSQL v1/v2 및 기존 이벤트 계약 보존, 새 v3만 추가.
+- PostgreSQL v1/v2 및 기존 이벤트 계약 보존, v3와 최종 검토의 추가 v4를 적용하며 기존 이력은 수정하지 않음.
 - 비밀값 미출력·미추적, 실제 검증 외 provider 부하 검사 없음.
 - 최신 develop a95d0dd에서 분기. 단계별 [태그] #43: 한글 커밋.
 

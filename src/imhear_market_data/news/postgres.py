@@ -2,7 +2,7 @@
 
 import hashlib
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, time, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -20,6 +20,7 @@ def migrate(db):
     migrate_schema(db, "news", Path(__file__).with_name("postgres_schema.sql"))
     migrate_schema(db, "news", Path(__file__).with_name("postgres_schema_v2.sql"), version=2)
     migrate_schema(db, "news", Path(__file__).with_name("postgres_schema_v3.sql"), version=3)
+    migrate_schema(db, "news", Path(__file__).with_name("postgres_schema_v4.sql"), version=4)
 
 
 class NewsStore:
@@ -46,7 +47,12 @@ class NewsStore:
                     (key, day),
                 )
                 if cur.fetchone()["calls"] >= limit:
-                    raise NewsError("local-daily-budget")
+                    raise NewsError(
+                        "local-daily-budget",
+                        reset_at=datetime.combine(
+                            day + timedelta(days=1), time(), ZoneInfo("Asia/Seoul")
+                        ),
+                    )
                 cur.execute(
                     "UPDATE naver_news_budget SET calls=calls+1 "
                     "WHERE app_hash=%s AND request_day=%s",
