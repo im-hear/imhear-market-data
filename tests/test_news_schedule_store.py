@@ -105,3 +105,57 @@ def test_inflight_claim_delays_takeover_but_expires(state):
         assert "005930" in [r["symbol"] for r in successor.due(NOW + timedelta(seconds=1801))]
     finally:
         other.close()
+
+
+def test_policy_replans_only_completed_targets_preserving_retry_and_inflight_claim(state):
+    from imhear_market_data.news.polling import read_policy
+
+    store, targets = state
+    assert store.acquire()
+    store.register(NOW)
+    first, second = store.due(NOW)
+    store.started(first, NOW)
+    store.succeeded(
+        first,
+        NOW,
+        NOW + timedelta(minutes=10),
+        {"coverage": "window", "observed": 0, "changed": 0, "events": 0},
+    )
+    store.failed(second, NOW, "transport", NOW + timedelta(minutes=1))
+    store.replan(read_policy(), NOW + timedelta(seconds=10))
+    rows = store.due(NOW + timedelta(minutes=15))
+    by_symbol = {row["symbol"]: row for row in rows}
+    assert by_symbol["005930"]["next_run_at"] == NOW + timedelta(minutes=15)
+    assert by_symbol["000660"]["next_run_at"] == NOW + timedelta(minutes=1)
+    store.started(by_symbol["005930"], NOW + timedelta(minutes=15))
+    store.replan(read_policy(), NOW + timedelta(minutes=15, seconds=1))
+    with store.db.transaction():
+        claimed = store.db.execute(
+            "SELECT next_run_at FROM naver_news_collection_state WHERE job_key=%s",
+            (first["job_key"],),
+        ).fetchone()
+    assert claimed["next_run_at"] == NOW + timedelta(minutes=45)
+
+
+def test_policy_catches_up_once_when_shorter_morning_band_starts(state):
+    from imhear_market_data.news.polling import read_policy
+
+    store, _ = state
+    before = NOW.replace(hour=22) - timedelta(days=1)  # KST07:00
+    store.register(before)
+    row = store.due(before)[0]
+    store.started(row, before)
+    store.succeeded(
+        row,
+        before,
+        before + timedelta(hours=2),
+        {"coverage": "window", "observed": 0, "changed": 0, "events": 0},
+    )
+    after = before + timedelta(hours=1, minutes=5)
+    store.replan(read_policy(), after)
+    with store.db.transaction():
+        due = store.db.execute(
+            "SELECT next_run_at FROM naver_news_collection_state WHERE job_key=%s",
+            (row["job_key"],),
+        ).fetchone()["next_run_at"]
+    assert due == after

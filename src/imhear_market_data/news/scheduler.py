@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from datetime import UTC, timedelta
 from zoneinfo import ZoneInfo
 
+from imhear_market_data.news.polling import PollingPolicy
+
 
 @dataclass(frozen=True)
 class WatchSettings:
@@ -13,6 +15,7 @@ class WatchSettings:
     max_pages: int = 10
     daily_budget: int = 20000
     max_retries: int = 3
+    policy: PollingPolicy | None = None
 
     def __post_init__(self):
         if (
@@ -24,6 +27,16 @@ class WatchSettings:
             or not 0 <= self.max_retries <= 10
         ):
             raise ValueError("Invalid news watch settings")
+
+    def interval_at(self, now):
+        return self.policy.interval_at(now) if self.policy else self.interval
+
+    def next_run(self, start, finished):
+        return (
+            self.policy.next_run(finished)
+            if self.policy
+            else next_tick(start, finished, self.interval)
+        )
 
 
 def next_tick(start, finished, interval):
@@ -41,10 +54,9 @@ def next_tick(start, finished, interval):
 def retry_at(now, failures, settings):
     if failures < 1 or now.tzinfo is None:
         raise ValueError("Invalid retry state")
+    interval = settings.interval_at(now)
     delay = (
-        min(settings.interval, 60 * 2 ** (failures - 1))
-        if failures <= settings.max_retries
-        else settings.interval
+        min(interval, 60 * 2 ** (failures - 1)) if failures <= settings.max_retries else interval
     )
     return now + timedelta(seconds=delay)
 

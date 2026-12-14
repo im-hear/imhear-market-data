@@ -74,6 +74,28 @@ class ScheduleStore:
                     ],
                 )
 
+    def replan(self, policy, now):
+        # Replan completed scans only: pending retries, permanent pauses and
+        # uncertain in-flight claims must retain their durable recovery deadline.
+        with self.db.transaction():
+            rows = self.db.execute(
+                "SELECT job_key,last_window_end,next_run_at FROM naver_news_collection_state "
+                "WHERE job_key=ANY(%s) AND next_run_at IS NOT NULL AND failures=0 "
+                "AND last_window_end IS NOT NULL AND last_started_at<=last_window_end",
+                (self.keys,),
+            ).fetchall()
+            changes = []
+            for row in rows:
+                due = max(now, policy.next_run(row["last_window_end"]))
+                if due != row["next_run_at"]:
+                    changes.append((due, row["job_key"]))
+            with self.db.cursor() as cur:
+                cur.executemany(
+                    "UPDATE naver_news_collection_state SET next_run_at=%s WHERE job_key=%s",
+                    changes,
+                )
+        return len(changes)
+
     def due(self, now):
         with self.db.transaction():
             return self.db.execute(

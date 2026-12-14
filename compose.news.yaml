@@ -12,7 +12,9 @@ services:
       DOCUMENT_PG_HOST: postgres
       DOCUMENT_PG_PORT: 5432
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-    command: [python, -m, imhear_market_data.news, watch, --interval, "600", --lookback-hours, "2", --daily-budget, "20000"]
+    volumes:
+      - ${NEWS_POLLING_CONFIG:-./src/imhear_market_data/news/polling.json}:/app/news-polling.json:ro
+    command: [python, -m, imhear_market_data.news, watch, --schedule, /app/news-polling.json, --lookback-hours, "2", --daily-budget, "20000"]
     depends_on:
       postgres:
         condition: service_healthy

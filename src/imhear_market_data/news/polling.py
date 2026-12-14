@@ -4,7 +4,7 @@ import json
 import math
 import re
 from dataclasses import dataclass
-from datetime import UTC, date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -33,8 +33,8 @@ class Band:
 
 @dataclass(frozen=True)
 class Period:
-    start: object
-    end: object
+    start: datetime
+    end: datetime
     seconds: int
     name: str
     trading_day: bool

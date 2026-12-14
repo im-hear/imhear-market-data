@@ -9,9 +9,10 @@ from datetime import UTC, datetime, timedelta
 from imhear_market_data.core.document_worker import failure_info
 from imhear_market_data.documents.postgres import connect
 from imhear_market_data.news.client import NewsClient, NewsError
+from imhear_market_data.news.polling import DEFAULT_CONFIG, read_policy
 from imhear_market_data.news.postgres import NewsStore
 from imhear_market_data.news.schedule_store import ScheduleStore
-from imhear_market_data.news.scheduler import WatchSettings, next_midnight, next_tick, retry_at
+from imhear_market_data.news.scheduler import WatchSettings, next_midnight, retry_at
 from imhear_market_data.news.worker import collect
 
 FATAL_PROVIDER_ERRORS = {"http-400", "http-401", "http-403", "http-404", "http-405"}
@@ -60,7 +61,9 @@ def collect_due(state, store, client, settings, *, clock=lambda: datetime.now(UT
                     max(finished, error.reset_at or next_midnight(finished))
                     if code == "local-daily-budget"
                     else finished
-                    + timedelta(seconds=max(settings.interval, min(error.retry_after, 86400)))
+                    + timedelta(
+                        seconds=max(settings.interval_at(finished), min(error.retry_after, 86400))
+                    )
                 )
                 # Unknown/excessive provider waits require explicit operator recovery.
                 state.pause(None if blocked else until, code)
@@ -109,7 +112,7 @@ def collect_due(state, store, client, settings, *, clock=lambda: datetime.now(UT
             )
             continue
         finished = clock()
-        due = next_tick(started, finished, settings.interval)
+        due = settings.next_run(started, finished)
         status = state.succeeded(row, finished, due, saved, window_end=started)
         gap = status["gap_start"] is not None
         result["changed"] += saved["changed"]
@@ -124,6 +127,7 @@ def collect_due(state, store, client, settings, *, clock=lambda: datetime.now(UT
             gapStart=status["gap_start"].isoformat() if gap else None,
             gapEnd=status["gap_end"].isoformat() if gap else None,
             nextRunAt=due.isoformat(),
+            intervalSeconds=settings.interval_at(started),
             targetElapsedMs=round((finished - started).total_seconds() * 1000, 3),
         )
     return result
@@ -142,8 +146,17 @@ def run_watch(
     sleep=time.sleep,
     clock=lambda: datetime.now(UTC),
 ):
+    fixed = args.interval
+    policy = (
+        read_policy(getattr(args, "schedule", None) or DEFAULT_CONFIG) if fixed is None else None
+    )
     settings = WatchSettings(
-        args.interval, args.lookback_hours, args.max_pages, args.daily_budget, args.max_retries
+        600 if fixed is None else fixed,
+        args.lookback_hours,
+        args.max_pages,
+        args.daily_budget,
+        args.max_retries,
+        policy=policy,
     )
     app_id = os.environ.get("NAVER_NEWS_CLIENT_ID", "")
     store = state = None
@@ -174,6 +187,18 @@ def run_watch(
                     raise NewsError("collector-already-running")
                 state.register(clock(), reset_errors=reset_errors)
                 reset_errors = False
+                if policy:
+                    replanned = state.replan(policy, clock())
+                    period = policy.period_at(clock())
+                    run.emit(
+                        "completed",
+                        outcome="schedule-configured",
+                        calendar="XKRX",
+                        intervalSeconds=period.seconds,
+                        pollingPeriod=period.name,
+                        tradingDay=period.trading_day,
+                        rescheduledTargets=replanned,
+                    )
                 store = NewsStore(db)
                 while True:
                     run.begin("watch")
@@ -192,7 +217,7 @@ def run_watch(
                     deadline = (
                         stats["paused_until"]
                         or state.next_due()
-                        or (clock() + timedelta(seconds=settings.interval))
+                        or (clock() + timedelta(seconds=settings.interval_at(clock())))
                     )
                     run.emit("completed", outcome="waiting", nextRunAt=deadline.isoformat())
                     while clock() < deadline:

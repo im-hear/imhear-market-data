@@ -374,3 +374,38 @@ def test_previous_day_budget_error_does_not_skip_new_korean_day(context):
         assert result["paused_until"] <= reset + timedelta(seconds=1)
     finally:
         source.close()
+
+
+def test_configured_band_controls_success_and_exhausted_retry_schedule(context):
+    from imhear_market_data.news.polling import read_policy
+
+    state, store, emit, logs = context
+    policy = read_policy()
+    source = client(lambda request: httpx.Response(200, json=response()))
+    try:
+        result = collect_due(
+            state, store, source, WatchSettings(policy=policy), clock=lambda: NOW, emit=emit
+        )
+        assert result["succeeded"] == 2
+        assert state.next_due() == NOW + timedelta(minutes=15)
+        assert logs[0]["intervalSeconds"] == 900
+    finally:
+        source.close()
+    with store.db.transaction():
+        store.db.execute(
+            "UPDATE naver_news_collection_state SET next_run_at=%s WHERE job_key=ANY(%s)",
+            (NOW, state.keys),
+        )
+    source = client(lambda request: httpx.Response(503))
+    try:
+        collect_due(
+            state,
+            store,
+            source,
+            WatchSettings(max_retries=0, policy=policy),
+            clock=lambda: NOW,
+            emit=emit,
+        )
+        assert state.next_due() == NOW + timedelta(minutes=15)
+    finally:
+        source.close()

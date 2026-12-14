@@ -19,7 +19,7 @@ def test_watch_defaults_delegate_the_packaged_hundred_companies(monkeypatch):
 
     monkeypatch.setattr(cli, "run_watch", run, raising=False)
     assert cli.main(["watch", "--once"]) == 0
-    assert seen["interval"] == 600 and seen["budget"] == 20000 and seen["lookback"] == 2
+    assert seen["interval"] is None and seen["budget"] == 20000 and seen["lookback"] == 2
     assert len(seen["targets"]) == 100
     assert seen["targets"][0]["symbol"] == "005930"
 
