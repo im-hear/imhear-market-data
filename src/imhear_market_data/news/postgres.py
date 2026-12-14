@@ -21,6 +21,7 @@ def migrate(db):
     migrate_schema(db, "news", Path(__file__).with_name("postgres_schema_v2.sql"), version=2)
     migrate_schema(db, "news", Path(__file__).with_name("postgres_schema_v3.sql"), version=3)
     migrate_schema(db, "news", Path(__file__).with_name("postgres_schema_v4.sql"), version=4)
+    migrate_schema(db, "news", Path(__file__).with_name("postgres_schema_v5.sql"), version=5)
 
 
 class NewsStore:

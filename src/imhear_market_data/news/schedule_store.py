@@ -79,14 +79,17 @@ class ScheduleStore:
         # uncertain in-flight claims must retain their durable recovery deadline.
         with self.db.transaction():
             rows = self.db.execute(
-                "SELECT job_key,last_window_end,next_run_at FROM naver_news_collection_state "
+                "SELECT job_key,COALESCE(last_completed_at,last_succeeded_at) AS completed_at,"
+                "next_run_at FROM naver_news_collection_state "
                 "WHERE job_key=ANY(%s) AND next_run_at IS NOT NULL AND failures=0 "
-                "AND last_window_end IS NOT NULL AND last_started_at<=last_window_end",
+                "AND COALESCE(last_completed_at,last_succeeded_at) IS NOT NULL "
+                "AND (last_started_at IS NULL OR "
+                "last_started_at<=COALESCE(last_completed_at,last_succeeded_at))",
                 (self.keys,),
             ).fetchall()
             changes = []
             for row in rows:
-                due = max(now, policy.next_run(row["last_window_end"]))
+                due = max(now, policy.next_run(row["completed_at"]))
                 if due != row["next_run_at"]:
                     changes.append((due, row["job_key"]))
             with self.db.cursor() as cur:
@@ -156,7 +159,7 @@ class ScheduleStore:
     def succeeded(self, row, now, next_run, result, *, window_end=None):
         with self.db.transaction():
             return self.db.execute(
-                "UPDATE naver_news_collection_state SET next_run_at=%s,"
+                "UPDATE naver_news_collection_state SET next_run_at=%s,last_completed_at=%s,"
                 "last_succeeded_at=CASE WHEN %s='capped' OR gap_start IS NOT NULL "
                 "THEN last_succeeded_at ELSE %s END,"
                 "last_window_end=CASE WHEN %s='capped' THEN last_window_end ELSE %s END,"
@@ -166,6 +169,7 @@ class ScheduleStore:
                 "WHERE job_key=%s RETURNING coverage,gap_start,gap_end",
                 (
                     next_run,
+                    now,
                     result["coverage"],
                     now,
                     result["coverage"],

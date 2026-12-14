@@ -159,3 +159,92 @@ def test_policy_catches_up_once_when_shorter_morning_band_starts(state):
             (row["job_key"],),
         ).fetchone()["next_run_at"]
     assert due == after
+
+
+def test_restart_uses_finish_time_after_a_slow_scan_crosses_a_band_boundary(state):
+    from imhear_market_data.news.polling import read_policy
+
+    store, _ = state
+    started = NOW.replace(hour=6, minute=59)
+    finished = started + timedelta(minutes=2)
+    scheduled = finished.replace(minute=15)
+    store.register(started)
+    row = store.due(started)[0]
+    store.started(row, started)
+    store.succeeded(
+        row,
+        finished,
+        scheduled,
+        {"coverage": "window", "observed": 0, "changed": 0, "events": 0},
+        window_end=started,
+    )
+    store.replan(read_policy(), finished + timedelta(minutes=1))
+    with store.db.transaction():
+        actual = store.db.execute(
+            "SELECT next_run_at FROM naver_news_collection_state WHERE job_key=%s",
+            (row["job_key"],),
+        ).fetchone()["next_run_at"]
+    assert actual == scheduled
+
+
+def test_changed_policy_replans_completed_capped_scan_but_preserves_its_new_claim(state):
+    from dataclasses import replace
+
+    from imhear_market_data.news.polling import read_policy
+
+    store, _ = state
+    started = NOW.replace(day=25, hour=0)  # KST09:00 holiday
+    store.register(started)
+    row = store.due(started)[0]
+    store.started(row, started)
+    store.succeeded(
+        row,
+        started + timedelta(seconds=1),
+        started + timedelta(hours=1),
+        {"coverage": "capped", "observed": 100, "changed": 0, "events": 0},
+        window_end=started,
+    )
+    policy = replace(read_policy(), extra_open=frozenset([started.date()]))
+    store.replan(policy, started + timedelta(minutes=5))
+    with store.db.transaction():
+        actual = store.db.execute(
+            "SELECT * FROM naver_news_collection_state WHERE job_key=%s", (row["job_key"],)
+        ).fetchone()
+    assert actual["next_run_at"] == started + timedelta(minutes=10)
+    assert actual["last_succeeded_at"] is None and actual["last_window_end"] is None
+    store.started(actual, started + timedelta(minutes=10))
+    store.replan(policy, started + timedelta(minutes=11))
+    with store.db.transaction():
+        actual = store.db.execute(
+            "SELECT next_run_at FROM naver_news_collection_state WHERE job_key=%s",
+            (row["job_key"],),
+        ).fetchone()["next_run_at"]
+    assert actual == started + timedelta(minutes=40)
+
+
+def test_completed_legacy_record_without_window_end_adopts_policy(state):
+    from imhear_market_data.news.polling import read_policy
+
+    store, _ = state
+    store.register(NOW)
+    row = store.due(NOW)[0]
+    store.started(row, NOW)
+    store.succeeded(
+        row,
+        NOW,
+        NOW + timedelta(minutes=10),
+        {"coverage": "window", "observed": 0, "changed": 0, "events": 0},
+    )
+    with store.db.transaction():
+        store.db.execute(
+            "UPDATE naver_news_collection_state SET last_window_end=NULL,"
+            "last_completed_at=NULL WHERE job_key=%s",
+            (row["job_key"],),
+        )
+    store.replan(read_policy(), NOW + timedelta(seconds=10))
+    with store.db.transaction():
+        actual = store.db.execute(
+            "SELECT next_run_at FROM naver_news_collection_state WHERE job_key=%s",
+            (row["job_key"],),
+        ).fetchone()["next_run_at"]
+    assert actual == NOW + timedelta(minutes=15)
