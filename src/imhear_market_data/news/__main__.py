@@ -14,6 +14,7 @@ from imhear_market_data.core.document_worker import RunContext
 from imhear_market_data.documents.postgres import connect
 from imhear_market_data.news.client import NewsClient, NewsError, target
 from imhear_market_data.news.postgres import TOPIC, NewsStore, migrate
+from imhear_market_data.news.watch import run_watch
 from imhear_market_data.news.worker import collect
 
 
@@ -43,6 +44,19 @@ def main(argv=None):
     scan.add_argument("--interval", type=float, default=300)
     scan.add_argument("--once", action="store_true")
     scan.add_argument("--max-retries", type=int, default=3)
+    watch = sub.add_parser("watch")
+    watch.add_argument(
+        "--targets", type=Path, default=Path(__file__).with_name("kospi-top100.json")
+    )
+    watch.add_argument("--lookback-hours", type=int, default=2)
+    watch.add_argument("--max-pages", type=int, default=10)
+    watch.add_argument("--daily-budget", type=int, default=20000)
+    timing = watch.add_mutually_exclusive_group()
+    timing.add_argument("--interval", type=float, help="Explicit fixed interval override")
+    timing.add_argument("--schedule", type=Path, help="Time-band/holiday JSON configuration")
+    watch.add_argument("--once", action="store_true")
+    watch.add_argument("--max-retries", type=int, default=3)
+    watch.add_argument("--reset-errors", action="store_true")
     publisher = sub.add_parser("publish")
     publisher.add_argument("--once", action="store_true")
     publisher.add_argument("--interval", type=float, default=5)
@@ -59,6 +73,8 @@ def main(argv=None):
         if not 0 <= retries <= 10:
             raise ValueError("Retry count must be 0..10")
         run.max_retries = 0 if getattr(args, "once", True) else retries
+        if args.command == "watch":
+            return run_watch(args, read_targets(args.targets), run)
         if hasattr(args, "interval") and not 1 <= args.interval <= 86400:
             raise ValueError("Polling interval must be 1..86400 seconds")
         if args.command == "collect":
@@ -138,7 +154,7 @@ def main(argv=None):
             time.sleep(delay)
     except KeyboardInterrupt:
         run.emit("stopped")
-        return 0
+        return 130 if args.command == "watch" and args.once else 0
     except Exception as exc:
         run.failed(exc)
         return 2

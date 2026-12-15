@@ -1,0 +1,43 @@
+{
+  "observedAt": "2026-12-14T11:05:40.349760+00:00",
+  "implementation": "8188cf8",
+  "pollingPeriod": "overnight",
+  "intervalSeconds": 3600,
+  "calendar": "XKRX",
+  "scheduleState": {
+    "targets": 100,
+    "failed_targets": 0,
+    "paused_targets": 0,
+    "known_completed": 100
+  },
+  "deadlines": [
+    {
+      "next_run_at": "2026-12-14 12:00:00+00:00",
+      "targets": 100
+    }
+  ],
+  "schemaVersions": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "configSha256": "9436e194346afd76f7359c8d9111861fa6d0173b08cdd3fdb0b2cf33f839333f",
+  "providerResponse": {
+    "rawFields": [
+      "description",
+      "link",
+      "originallink",
+      "pubDate",
+      "title"
+    ],
+    "summaryType": "provider-search-snippet",
+    "providerPassageStored": true
+  },
+  "container": {
+    "running": true,
+    "restartCount": 0,
+    "scheduleMountReadOnly": true
+  }
+}

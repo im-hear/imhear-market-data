@@ -138,3 +138,9 @@ CI는 MySQL·PostgreSQL 서비스를 띄워 기존 저장·새 저장·엔진 �
 
 일반 uv run pytest는 외부 DB 검사를 건너뛰며 단위·CLI 검사를 실행한다.
 성능 실행법과 한계는 [전후 측정 기록](documents-postgresql-performance.md)에 남긴다.
+
+## 2026-12-14 뉴스 운영 변경 (#43)
+
+위의 일회성 뉴스 실행 기록은 이관 당시 상태다. 이후 [100개 기업 10분 수집기](news-collector.md)를 추가했다.
+news 스키마 v3는 일정 테이블만 추가하며 v1/v2 데이터와 Outbox 상태를 보존한다.
+기존 공시 300초 수집과 별도로 실행한다.

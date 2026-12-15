@@ -15,6 +15,7 @@ dependencies = [
     "redis>=8.2,<9",
     "tzdata>=2026.6",
     "psycopg[binary]>=3.2,<4",
+    "holidays>=0.110,<0.111",
 ]
 
 [project.scripts]

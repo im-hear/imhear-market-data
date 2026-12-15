@@ -100,10 +100,13 @@ class RunContext:
             flush=True,
         )
 
-    def success(self, **result):
-        self.emit("completed", **result)
+    def reset_retries(self):
         self.retries, self.failure_started = 0, None
         self.exhausted = False
+
+    def success(self, **result):
+        self.emit("completed", **result)
+        self.reset_retries()
 
     def retry(self, error):
         code, retryable = failure_info(error, self.provider_error)

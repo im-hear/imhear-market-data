@@ -1,0 +1,56 @@
+{
+  "provider": "news",
+  "revision": "6bb2d9d",
+  "environment": "Windows + Docker postgres PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "databaseEngine": "postgres",
+  "input": "synthetic, no external requests",
+  "concurrency": 2,
+  "warmupBatches": 1,
+  "documentsPerBatch": 100,
+  "sampleCount": 5,
+  "batchInsertMs": {
+    "samples": [
+      734.535699999924,
+      858.2375999999385,
+      821.8305999998847,
+      854.9023999999008,
+      812.9877999999735
+    ],
+    "p50": 821.8305999998847,
+    "p95": 858.2375999999385,
+    "min": 734.535699999924,
+    "max": 858.2375999999385
+  },
+  "batchReplayMs": {
+    "samples": [
+      890.939200000048,
+      765.4038999999102,
+      804.8770000000331,
+      866.2817999997969,
+      714.4373999999516
+    ],
+    "p50": 804.8770000000331,
+    "p95": 890.939200000048,
+    "min": 714.4373999999516,
+    "max": 890.939200000048
+  },
+  "pythonAllocatedPeakBytes": 162453,
+  "storageDuringDeliveryMs": {
+    "samples": [
+      13.19119999971008,
+      13.584199999968405,
+      13.604400000076566,
+      16.6082999999162,
+      28.43189999975948
+    ],
+    "p50": 13.604400000076566,
+    "p95": 28.43189999975948,
+    "min": 13.19119999971008,
+    "max": 28.43189999975948
+  },
+  "blockedStorageAttempts": 0,
+  "targets": {
+    "sourceWritesDuringDelivery": "5/5 succeed within the 1-second lock budget"
+  },
+  "p95Method": "nearest-rank, 5 samples = maximum; not a production SLA"
+}

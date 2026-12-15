@@ -117,3 +117,9 @@ LIMIT 30;
 - [API HUB Application 등록](https://guide.ncloud-docs.com/docs/apihub-application)
 - [뉴스 API 요청·응답](https://api.ncloud-docs.com/docs/naver-api-hub-search-news)
 - [현행 API HUB 이용약관](https://xv-ncloud.pstatic.net/images/provision/NAVER_API_%C3%AC%C2%84%C2%9C%C3%AB%C2%B9%C2%84%C3%AC%C2%8A%C2%A4_%C3%AC%C2%9D%C2%B4%C3%AC%C2%9A%C2%A9%C3%AC%C2%95%C2%BD%C3%AA%C2%B4%C2%80_APIHUB_261001_KR_clean_v2_1791769880751.pdf)
+
+## 2026-12-14 수집기 추가 (#43)
+
+과거의 두 종목 검증·코스피 7일 일회성 백필과 별도로, [100개 기업 10분 수집기](news-collector.md)를 추가했다.
+Compose의 news-collector 기본 명령은 이제 watch600이다. 기존 collect 명령·이벤트·Publisher는 유지한다.
+사용자별 관심/보유 알림은 아직 연결하지 않는다.

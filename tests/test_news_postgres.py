@@ -503,3 +503,15 @@ def test_unknown_raw_nul_survives_document_snapshot_and_publication(db):
 
     assert store.publish(Sender()) == 1
     assert sent[0]["raw"] == original.raw
+
+
+def test_budget_error_retains_the_exhausted_days_reset_deadline(db):
+    store = NewsStore(db)
+    store.reserve_request("reset-deadline-test", 1)
+    with pytest.raises(NewsError) as caught:
+        store.reserve_request("reset-deadline-test", 1)
+    assert caught.value.reset_at is not None
+    from zoneinfo import ZoneInfo
+
+    deadline = caught.value.reset_at.astimezone(ZoneInfo("Asia/Seoul"))
+    assert deadline.hour == 0 and deadline.minute == 0

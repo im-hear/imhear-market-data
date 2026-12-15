@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "timeZone": "Asia/Seoul",
+  "tradingDayBands": [
+    {
+      "start": "00:00",
+      "intervalSeconds": 3600,
+      "name": "overnight"
+    },
+    {
+      "start": "08:00",
+      "intervalSeconds": 600,
+      "name": "market"
+    },
+    {
+      "start": "16:00",
+      "intervalSeconds": 900,
+      "name": "after-market"
+    },
+    {
+      "start": "19:00",
+      "intervalSeconds": 3600,
+      "name": "overnight"
+    }
+  ],
+  "closedDayIntervalSeconds": 3600,
+  "extraClosedDates": [],
+  "extraOpenDates": []
+}

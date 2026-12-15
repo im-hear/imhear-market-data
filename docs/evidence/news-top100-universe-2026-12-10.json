@@ -1,0 +1,1021 @@
+{
+  "observedAt": "2026-12-10T08:43:02.484251+00:00",
+  "sources": [
+    "https://m.stock.naver.com/api/stocks/marketValue/KOSPI?page=1&pageSize=100",
+    "https://m.stock.naver.com/api/stocks/marketValue/KOSPI?page=2&pageSize=100"
+  ],
+  "selection": "First 100 unique company codes in the observed KOSPI market-value order intersected with the existing 827-company universe; other products/share-class duplicates excluded. Pages are not a provider-guaranteed atomic snapshot.",
+  "refresh": "Manual curated snapshot; no live ranking-web dependency in the collector",
+  "allowedUniverseCompanies": 827,
+  "sourcePageCounts": [
+    100,
+    100
+  ],
+  "sourcePageSha256": [
+    "46eebda142821bbe63f6f341f367a5853c4dcd4237ce319da879e5220b726be9",
+    "990e529bb1422f880b14471363c455ab3c88f7d23e760e291ed4e47895237ec2"
+  ],
+  "selectedCompanies": 100,
+  "companies": [
+    {
+      "symbol": "005930",
+      "query": "삼성전자",
+      "sourceRank": 1,
+      "companyRank": 1,
+      "sourceName": "삼성전자",
+      "marketValueRaw": "10,879,924",
+      "marketValueDisplay": "1,087조 9,924억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "000660",
+      "query": "SK하이닉스",
+      "sourceRank": 2,
+      "companyRank": 2,
+      "sourceName": "SK하이닉스",
+      "marketValueRaw": "8,856,193",
+      "marketValueDisplay": "885조 6,193억원",
+      "sourceAsOf": "2026-12-10T17:42:23+09:00"
+    },
+    {
+      "symbol": "402340",
+      "query": "SK스퀘어",
+      "sourceRank": 4,
+      "companyRank": 3,
+      "sourceName": "SK스퀘어",
+      "marketValueRaw": "972,280",
+      "marketValueDisplay": "97조 2,280억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "373220",
+      "query": "LG에너지솔루션",
+      "sourceRank": 5,
+      "companyRank": 4,
+      "sourceName": "LG에너지솔루션",
+      "marketValueRaw": "786,240",
+      "marketValueDisplay": "78조 6,240억원",
+      "sourceAsOf": "2026-12-10T17:42:22+09:00"
+    },
+    {
+      "symbol": "009150",
+      "query": "삼성전기",
+      "sourceRank": 6,
+      "companyRank": 5,
+      "sourceName": "삼성전기",
+      "marketValueRaw": "719,300",
+      "marketValueDisplay": "71조 9,300억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "207940",
+      "query": "삼성바이오로직스",
+      "sourceRank": 7,
+      "companyRank": 6,
+      "sourceName": "삼성바이오로직스",
+      "marketValueRaw": "703,648",
+      "marketValueDisplay": "70조 3,648억원",
+      "sourceAsOf": "2026-12-10T17:42:26+09:00"
+    },
+    {
+      "symbol": "005380",
+      "query": "현대차",
+      "sourceRank": 8,
+      "companyRank": 7,
+      "sourceName": "현대차",
+      "marketValueRaw": "559,533",
+      "marketValueDisplay": "55조 9,533억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "032830",
+      "query": "삼성생명",
+      "sourceRank": 9,
+      "companyRank": 8,
+      "sourceName": "삼성생명",
+      "marketValueRaw": "559,000",
+      "marketValueDisplay": "55조 9,000억원",
+      "sourceAsOf": "2026-12-10T17:42:25+09:00"
+    },
+    {
+      "symbol": "105560",
+      "query": "KB금융",
+      "sourceRank": 10,
+      "companyRank": 9,
+      "sourceName": "KB금융",
+      "marketValueRaw": "543,736",
+      "marketValueDisplay": "54조 3,736억원",
+      "sourceAsOf": "2026-12-10T17:42:23+09:00"
+    },
+    {
+      "symbol": "068270",
+      "query": "셀트리온",
+      "sourceRank": 11,
+      "companyRank": 10,
+      "sourceName": "셀트리온",
+      "marketValueRaw": "514,166",
+      "marketValueDisplay": "51조 4,166억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "028260",
+      "query": "삼성물산",
+      "sourceRank": 12,
+      "companyRank": 11,
+      "sourceName": "삼성물산",
+      "marketValueRaw": "505,152",
+      "marketValueDisplay": "50조 5,152억원",
+      "sourceAsOf": "2026-12-10T17:42:23+09:00"
+    },
+    {
+      "symbol": "034730",
+      "query": "SK",
+      "sourceRank": 13,
+      "companyRank": 12,
+      "sourceName": "SK",
+      "marketValueRaw": "436,466",
+      "marketValueDisplay": "43조 6,466억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "055550",
+      "query": "신한지주",
+      "sourceRank": 14,
+      "companyRank": 13,
+      "sourceName": "신한지주",
+      "marketValueRaw": "424,953",
+      "marketValueDisplay": "42조 4,953억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "000270",
+      "query": "기아",
+      "sourceRank": 15,
+      "companyRank": 14,
+      "sourceName": "기아",
+      "marketValueRaw": "381,824",
+      "marketValueDisplay": "38조 1,824억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "006400",
+      "query": "삼성SDI",
+      "sourceRank": 16,
+      "companyRank": 15,
+      "sourceName": "삼성SDI",
+      "marketValueRaw": "379,155",
+      "marketValueDisplay": "37조 9,155억원",
+      "sourceAsOf": "2026-12-10T17:42:23+09:00"
+    },
+    {
+      "symbol": "012450",
+      "query": "한화에어로스페이스",
+      "sourceRank": 17,
+      "companyRank": 16,
+      "sourceName": "한화에어로스페이스",
+      "marketValueRaw": "373,835",
+      "marketValueDisplay": "37조 3,835억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "012330",
+      "query": "현대모비스",
+      "sourceRank": 18,
+      "companyRank": 17,
+      "sourceName": "현대모비스",
+      "marketValueRaw": "343,564",
+      "marketValueDisplay": "34조 3,564억원",
+      "sourceAsOf": "2026-12-10T17:42:25+09:00"
+    },
+    {
+      "symbol": "086790",
+      "query": "하나금융지주",
+      "sourceRank": 19,
+      "companyRank": 18,
+      "sourceName": "하나금융지주",
+      "marketValueRaw": "338,239",
+      "marketValueDisplay": "33조 8,239억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "034020",
+      "query": "두산에너빌리티",
+      "sourceRank": 20,
+      "companyRank": 19,
+      "sourceName": "두산에너빌리티",
+      "marketValueRaw": "318,679",
+      "marketValueDisplay": "31조 8,679억원",
+      "sourceAsOf": "2026-12-10T17:42:22+09:00"
+    },
+    {
+      "symbol": "329180",
+      "query": "HD현대중공업",
+      "sourceRank": 21,
+      "companyRank": 20,
+      "sourceName": "HD현대중공업",
+      "marketValueRaw": "277,098",
+      "marketValueDisplay": "27조 7,098억원",
+      "sourceAsOf": "2026-12-10T17:42:19+09:00"
+    },
+    {
+      "symbol": "035420",
+      "query": "NAVER",
+      "sourceRank": 22,
+      "companyRank": 21,
+      "sourceName": "NAVER",
+      "marketValueRaw": "260,565",
+      "marketValueDisplay": "26조 565억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "000810",
+      "query": "삼성화재",
+      "sourceRank": 23,
+      "companyRank": 22,
+      "sourceName": "삼성화재",
+      "marketValueRaw": "252,705",
+      "marketValueDisplay": "25조 2,705억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "066570",
+      "query": "LG전자",
+      "sourceRank": 24,
+      "companyRank": 23,
+      "sourceName": "LG전자",
+      "marketValueRaw": "246,770",
+      "marketValueDisplay": "24조 6,770억원",
+      "sourceAsOf": "2026-12-10T17:42:22+09:00"
+    },
+    {
+      "symbol": "316140",
+      "query": "우리금융지주",
+      "sourceRank": 25,
+      "companyRank": 24,
+      "sourceName": "우리금융지주",
+      "marketValueRaw": "241,279",
+      "marketValueDisplay": "24조 1,279억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "011200",
+      "query": "HMM",
+      "sourceRank": 26,
+      "companyRank": 25,
+      "sourceName": "HMM",
+      "marketValueRaw": "233,451",
+      "marketValueDisplay": "23조 3,451억원",
+      "sourceAsOf": "2026-12-10T17:42:23+09:00"
+    },
+    {
+      "symbol": "010120",
+      "query": "LS ELECTRIC",
+      "sourceRank": 27,
+      "companyRank": 26,
+      "sourceName": "LS ELECTRIC",
+      "marketValueRaw": "229,200",
+      "marketValueDisplay": "22조 9,200억원",
+      "sourceAsOf": "2026-12-10T17:42:22+09:00"
+    },
+    {
+      "symbol": "018260",
+      "query": "삼성에스디에스",
+      "sourceRank": 28,
+      "companyRank": 27,
+      "sourceName": "삼성에스디에스",
+      "marketValueRaw": "227,491",
+      "marketValueDisplay": "22조 7,491억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "005490",
+      "query": "POSCO홀딩스",
+      "sourceRank": 29,
+      "companyRank": 28,
+      "sourceName": "POSCO홀딩스",
+      "marketValueRaw": "226,631",
+      "marketValueDisplay": "22조 6,631억원",
+      "sourceAsOf": "2026-12-10T17:42:22+09:00"
+    },
+    {
+      "symbol": "138040",
+      "query": "메리츠금융지주",
+      "sourceRank": 31,
+      "companyRank": 29,
+      "sourceName": "메리츠금융지주",
+      "marketValueRaw": "211,694",
+      "marketValueDisplay": "21조 1,694억원",
+      "sourceAsOf": "2026-12-10T17:42:22+09:00"
+    },
+    {
+      "symbol": "010130",
+      "query": "고려아연",
+      "sourceRank": 32,
+      "companyRank": 30,
+      "sourceName": "고려아연",
+      "marketValueRaw": "208,312",
+      "marketValueDisplay": "20조 8,312억원",
+      "sourceAsOf": "2026-12-10T17:42:23+09:00"
+    },
+    {
+      "symbol": "298040",
+      "query": "효성중공업",
+      "sourceRank": 33,
+      "companyRank": 31,
+      "sourceName": "효성중공업",
+      "marketValueRaw": "202,902",
+      "marketValueDisplay": "20조 2,902억원",
+      "sourceAsOf": "2026-12-10T17:42:26+09:00"
+    },
+    {
+      "symbol": "267260",
+      "query": "HD현대일렉트릭",
+      "sourceRank": 35,
+      "companyRank": 32,
+      "sourceName": "HD현대일렉트릭",
+      "marketValueRaw": "189,968",
+      "marketValueDisplay": "18조 9,968억원",
+      "sourceAsOf": "2026-12-10T17:42:22+09:00"
+    },
+    {
+      "symbol": "051910",
+      "query": "LG화학",
+      "sourceRank": 36,
+      "companyRank": 33,
+      "sourceName": "LG화학",
+      "marketValueRaw": "182,481",
+      "marketValueDisplay": "18조 2,481억원",
+      "sourceAsOf": "2026-12-10T17:42:26+09:00"
+    },
+    {
+      "symbol": "009540",
+      "query": "HD한국조선해양",
+      "sourceRank": 37,
+      "companyRank": 34,
+      "sourceName": "HD한국조선해양",
+      "marketValueRaw": "179,410",
+      "marketValueDisplay": "17조 9,410억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "015760",
+      "query": "한국전력",
+      "sourceRank": 38,
+      "companyRank": 35,
+      "sourceName": "한국전력",
+      "marketValueRaw": "174,293",
+      "marketValueDisplay": "17조 4,293억원",
+      "sourceAsOf": "2026-12-10T17:42:19+09:00"
+    },
+    {
+      "symbol": "033780",
+      "query": "KT&G",
+      "sourceRank": 39,
+      "companyRank": 36,
+      "sourceName": "KT&G",
+      "marketValueRaw": "174,194",
+      "marketValueDisplay": "17조 4,194억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "003670",
+      "query": "포스코퓨처엠",
+      "sourceRank": 40,
+      "companyRank": 37,
+      "sourceName": "포스코퓨처엠",
+      "marketValueRaw": "167,397",
+      "marketValueDisplay": "16조 7,397억원",
+      "sourceAsOf": "2026-12-10T17:42:20+09:00"
+    },
+    {
+      "symbol": "096770",
+      "query": "SK이노베이션",
+      "sourceRank": 41,
+      "companyRank": 38,
+      "sourceName": "SK이노베이션",
+      "marketValueRaw": "167,193",
+      "marketValueDisplay": "16조 7,193억원",
+      "sourceAsOf": "2026-12-10T17:42:25+09:00"
+    },
+    {
+      "symbol": "086280",
+      "query": "현대글로비스",
+      "sourceRank": 42,
+      "companyRank": 39,
+      "sourceName": "현대글로비스",
+      "marketValueRaw": "165,375",
+      "marketValueDisplay": "16조 5,375억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "003550",
+      "query": "LG",
+      "sourceRank": 43,
+      "companyRank": 40,
+      "sourceName": "LG",
+      "marketValueRaw": "162,531",
+      "marketValueDisplay": "16조 2,531억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "042700",
+      "query": "한미반도체",
+      "sourceRank": 44,
+      "companyRank": 41,
+      "sourceName": "한미반도체",
+      "marketValueRaw": "160,792",
+      "marketValueDisplay": "16조 792억원",
+      "sourceAsOf": "2026-12-10T17:42:23+09:00"
+    },
+    {
+      "symbol": "042660",
+      "query": "한화오션",
+      "sourceRank": 45,
+      "companyRank": 42,
+      "sourceName": "한화오션",
+      "marketValueRaw": "159,335",
+      "marketValueDisplay": "15조 9,335억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "017670",
+      "query": "SK텔레콤",
+      "sourceRank": 46,
+      "companyRank": 43,
+      "sourceName": "SK텔레콤",
+      "marketValueRaw": "157,226",
+      "marketValueDisplay": "15조 7,226억원",
+      "sourceAsOf": "2026-12-10T17:42:25+09:00"
+    },
+    {
+      "symbol": "024110",
+      "query": "기업은행",
+      "sourceRank": 47,
+      "companyRank": 44,
+      "sourceName": "기업은행",
+      "marketValueRaw": "155,578",
+      "marketValueDisplay": "15조 5,578억원",
+      "sourceAsOf": "2026-12-10T17:42:22+09:00"
+    },
+    {
+      "symbol": "006800",
+      "query": "미래에셋증권",
+      "sourceRank": 48,
+      "companyRank": 45,
+      "sourceName": "미래에셋증권",
+      "marketValueRaw": "142,000",
+      "marketValueDisplay": "14조 2,000억원",
+      "sourceAsOf": "2026-12-10T17:42:20+09:00"
+    },
+    {
+      "symbol": "035720",
+      "query": "카카오",
+      "sourceRank": 49,
+      "companyRank": 46,
+      "sourceName": "카카오",
+      "marketValueRaw": "140,431",
+      "marketValueDisplay": "14조 431억원",
+      "sourceAsOf": "2026-12-10T17:42:23+09:00"
+    },
+    {
+      "symbol": "010140",
+      "query": "삼성중공업",
+      "sourceRank": 50,
+      "companyRank": 47,
+      "sourceName": "삼성중공업",
+      "marketValueRaw": "139,568",
+      "marketValueDisplay": "13조 9,568억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "180640",
+      "query": "한진칼",
+      "sourceRank": 51,
+      "companyRank": 48,
+      "sourceName": "한진칼",
+      "marketValueRaw": "132,857",
+      "marketValueDisplay": "13조 2,857억원",
+      "sourceAsOf": "2026-12-10T17:42:22+09:00"
+    },
+    {
+      "symbol": "028050",
+      "query": "삼성E&A",
+      "sourceRank": 52,
+      "companyRank": 49,
+      "sourceName": "삼성E&A",
+      "marketValueRaw": "130,928",
+      "marketValueDisplay": "13조 928억원",
+      "sourceAsOf": "2026-12-10T17:42:25+09:00"
+    },
+    {
+      "symbol": "272210",
+      "query": "한화시스템",
+      "sourceRank": 53,
+      "companyRank": 50,
+      "sourceName": "한화시스템",
+      "marketValueRaw": "128,465",
+      "marketValueDisplay": "12조 8,465억원",
+      "sourceAsOf": "2026-12-10T17:42:20+09:00"
+    },
+    {
+      "symbol": "267250",
+      "query": "HD현대",
+      "sourceRank": 55,
+      "companyRank": 51,
+      "sourceName": "HD현대",
+      "marketValueRaw": "126,073",
+      "marketValueDisplay": "12조 6,073억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "307950",
+      "query": "현대오토에버",
+      "sourceRank": 56,
+      "companyRank": 52,
+      "sourceName": "현대오토에버",
+      "marketValueRaw": "117,375",
+      "marketValueDisplay": "11조 7,375억원",
+      "sourceAsOf": "2026-12-10T17:42:25+09:00"
+    },
+    {
+      "symbol": "010950",
+      "query": "S-Oil",
+      "sourceRank": 57,
+      "companyRank": 53,
+      "sourceName": "S-Oil",
+      "marketValueRaw": "116,974",
+      "marketValueDisplay": "11조 6,974억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "003490",
+      "query": "대한항공",
+      "sourceRank": 58,
+      "companyRank": 54,
+      "sourceName": "대한항공",
+      "marketValueRaw": "116,542",
+      "marketValueDisplay": "11조 6,542억원",
+      "sourceAsOf": "2026-12-10T17:42:23+09:00"
+    },
+    {
+      "symbol": "030200",
+      "query": "KT",
+      "sourceRank": 59,
+      "companyRank": 55,
+      "sourceName": "KT",
+      "marketValueRaw": "115,930",
+      "marketValueDisplay": "11조 5,930억원",
+      "sourceAsOf": "2026-12-10T17:42:22+09:00"
+    },
+    {
+      "symbol": "278470",
+      "query": "에이피알",
+      "sourceRank": 60,
+      "companyRank": 56,
+      "sourceName": "에이피알",
+      "marketValueRaw": "113,250",
+      "marketValueDisplay": "11조 3,250억원",
+      "sourceAsOf": "2026-12-10T17:42:20+09:00"
+    },
+    {
+      "symbol": "005830",
+      "query": "DB손해보험",
+      "sourceRank": 61,
+      "companyRank": 57,
+      "sourceName": "DB손해보험",
+      "marketValueRaw": "111,547",
+      "marketValueDisplay": "11조 1,547억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "323410",
+      "query": "카카오뱅크",
+      "sourceRank": 63,
+      "companyRank": 58,
+      "sourceName": "카카오뱅크",
+      "marketValueRaw": "107,352",
+      "marketValueDisplay": "10조 7,352억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "047810",
+      "query": "한국항공우주",
+      "sourceRank": 64,
+      "companyRank": 59,
+      "sourceName": "한국항공우주",
+      "marketValueRaw": "103,324",
+      "marketValueDisplay": "10조 3,324억원",
+      "sourceAsOf": "2026-12-10T17:42:22+09:00"
+    },
+    {
+      "symbol": "047050",
+      "query": "포스코인터내셔널",
+      "sourceRank": 66,
+      "companyRank": 60,
+      "sourceName": "포스코인터내셔널",
+      "marketValueRaw": "96,758",
+      "marketValueDisplay": "9조 6,758억원",
+      "sourceAsOf": "2026-12-10T17:42:25+09:00"
+    },
+    {
+      "symbol": "0126Z0",
+      "query": "삼성에피스홀딩스",
+      "sourceRank": 67,
+      "companyRank": 61,
+      "sourceName": "삼성에피스홀딩스",
+      "marketValueRaw": "93,934",
+      "marketValueDisplay": "9조 3,934억원",
+      "sourceAsOf": "2026-12-10T17:42:20+09:00"
+    },
+    {
+      "symbol": "003230",
+      "query": "삼양식품",
+      "sourceRank": 68,
+      "companyRank": 62,
+      "sourceName": "삼양식품",
+      "marketValueRaw": "93,560",
+      "marketValueDisplay": "9조 3,560억원",
+      "sourceAsOf": "2026-12-10T17:42:22+09:00"
+    },
+    {
+      "symbol": "079550",
+      "query": "LIG디펜스앤에어로스페이스",
+      "sourceRank": 69,
+      "companyRank": 63,
+      "sourceName": "LIG디펜스앤에어로스페이스",
+      "marketValueRaw": "93,170",
+      "marketValueDisplay": "9조 3,170억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "005940",
+      "query": "NH투자증권",
+      "sourceRank": 70,
+      "companyRank": 64,
+      "sourceName": "NH투자증권",
+      "marketValueRaw": "92,671",
+      "marketValueDisplay": "9조 2,671억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "064400",
+      "query": "LG씨엔에스",
+      "sourceRank": 71,
+      "companyRank": 65,
+      "sourceName": "LG씨엔에스",
+      "marketValueRaw": "92,235",
+      "marketValueDisplay": "9조 2,235억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "259960",
+      "query": "크래프톤",
+      "sourceRank": 73,
+      "companyRank": 66,
+      "sourceName": "크래프톤",
+      "marketValueRaw": "91,420",
+      "marketValueDisplay": "9조 1,420억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "000150",
+      "query": "두산",
+      "sourceRank": 74,
+      "companyRank": 67,
+      "sourceName": "두산",
+      "marketValueRaw": "91,262",
+      "marketValueDisplay": "9조 1,262억원",
+      "sourceAsOf": "2026-12-10T17:42:20+09:00"
+    },
+    {
+      "symbol": "000720",
+      "query": "현대건설",
+      "sourceRank": 75,
+      "companyRank": 68,
+      "sourceName": "현대건설",
+      "marketValueRaw": "89,307",
+      "marketValueDisplay": "8조 9,307억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "443060",
+      "query": "HD현대마린솔루션",
+      "sourceRank": 77,
+      "companyRank": 69,
+      "sourceName": "HD현대마린솔루션",
+      "marketValueRaw": "86,170",
+      "marketValueDisplay": "8조 6,170억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "071050",
+      "query": "한국금융지주",
+      "sourceRank": 78,
+      "companyRank": 70,
+      "sourceName": "한국금융지주",
+      "marketValueRaw": "85,818",
+      "marketValueDisplay": "8조 5,818억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "090430",
+      "query": "아모레퍼시픽",
+      "sourceRank": 79,
+      "companyRank": 71,
+      "sourceName": "아모레퍼시픽",
+      "marketValueRaw": "84,288",
+      "marketValueDisplay": "8조 4,288억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "078930",
+      "query": "GS",
+      "sourceRank": 80,
+      "companyRank": 72,
+      "sourceName": "GS",
+      "marketValueRaw": "83,327",
+      "marketValueDisplay": "8조 3,327억원",
+      "sourceAsOf": "2026-12-10T17:42:22+09:00"
+    },
+    {
+      "symbol": "000500",
+      "query": "가온전선",
+      "sourceRank": 81,
+      "companyRank": 73,
+      "sourceName": "가온전선",
+      "marketValueRaw": "78,464",
+      "marketValueDisplay": "7조 8,464억원",
+      "sourceAsOf": "2026-12-10T17:42:25+09:00"
+    },
+    {
+      "symbol": "011070",
+      "query": "LG이노텍",
+      "sourceRank": 82,
+      "companyRank": 74,
+      "sourceName": "LG이노텍",
+      "marketValueRaw": "77,975",
+      "marketValueDisplay": "7조 7,975억원",
+      "sourceAsOf": "2026-12-10T17:42:19+09:00"
+    },
+    {
+      "symbol": "352820",
+      "query": "하이브",
+      "sourceRank": 83,
+      "companyRank": 75,
+      "sourceName": "하이브",
+      "marketValueRaw": "75,997",
+      "marketValueDisplay": "7조 5,997억원",
+      "sourceAsOf": "2026-12-10T17:42:23+09:00"
+    },
+    {
+      "symbol": "161390",
+      "query": "한국타이어앤테크놀로지",
+      "sourceRank": 84,
+      "companyRank": 76,
+      "sourceName": "한국타이어앤테크놀로지",
+      "marketValueRaw": "75,440",
+      "marketValueDisplay": "7조 5,440억원",
+      "sourceAsOf": "2026-12-10T17:42:22+09:00"
+    },
+    {
+      "symbol": "064350",
+      "query": "현대로템",
+      "sourceRank": 85,
+      "companyRank": 77,
+      "sourceName": "현대로템",
+      "marketValueRaw": "74,544",
+      "marketValueDisplay": "7조 4,544억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "021240",
+      "query": "코웨이",
+      "sourceRank": 86,
+      "companyRank": 78,
+      "sourceName": "코웨이",
+      "marketValueRaw": "74,196",
+      "marketValueDisplay": "7조 4,196억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "016360",
+      "query": "삼성증권",
+      "sourceRank": 87,
+      "companyRank": 79,
+      "sourceName": "삼성증권",
+      "marketValueRaw": "73,494",
+      "marketValueDisplay": "7조 3,494억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "006260",
+      "query": "LS",
+      "sourceRank": 88,
+      "companyRank": 80,
+      "sourceName": "LS",
+      "marketValueRaw": "71,916",
+      "marketValueDisplay": "7조 1,916억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "326030",
+      "query": "SK바이오팜",
+      "sourceRank": 89,
+      "companyRank": 81,
+      "sourceName": "SK바이오팜",
+      "marketValueRaw": "69,777",
+      "marketValueDisplay": "6조 9,777억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "032640",
+      "query": "LG유플러스",
+      "sourceRank": 91,
+      "companyRank": 82,
+      "sourceName": "LG유플러스",
+      "marketValueRaw": "67,357",
+      "marketValueDisplay": "6조 7,357억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "039490",
+      "query": "키움증권",
+      "sourceRank": 93,
+      "companyRank": 83,
+      "sourceName": "키움증권",
+      "marketValueRaw": "62,555",
+      "marketValueDisplay": "6조 2,555억원",
+      "sourceAsOf": "2026-12-10T17:42:23+09:00"
+    },
+    {
+      "symbol": "128940",
+      "query": "한미약품",
+      "sourceRank": 95,
+      "companyRank": 84,
+      "sourceName": "한미약품",
+      "marketValueRaw": "60,320",
+      "marketValueDisplay": "6조 320억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "000100",
+      "query": "유한양행",
+      "sourceRank": 96,
+      "companyRank": 85,
+      "sourceName": "유한양행",
+      "marketValueRaw": "58,230",
+      "marketValueDisplay": "5조 8,230억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "007660",
+      "query": "이수페타시스",
+      "sourceRank": 97,
+      "companyRank": 86,
+      "sourceName": "이수페타시스",
+      "marketValueRaw": "58,140",
+      "marketValueDisplay": "5조 8,140억원",
+      "sourceAsOf": "2026-12-10T17:42:24+09:00"
+    },
+    {
+      "symbol": "009830",
+      "query": "한화솔루션",
+      "sourceRank": 99,
+      "companyRank": 87,
+      "sourceName": "한화솔루션",
+      "marketValueRaw": "52,400",
+      "marketValueDisplay": "5조 2,400억원",
+      "sourceAsOf": "2026-12-10T17:42:23+09:00"
+    },
+    {
+      "symbol": "000880",
+      "query": "한화",
+      "sourceRank": 101,
+      "companyRank": 88,
+      "sourceName": "한화",
+      "marketValueRaw": "51,196",
+      "marketValueDisplay": "5조 1,196억원",
+      "sourceAsOf": "2026-12-10T17:42:19+09:00"
+    },
+    {
+      "symbol": "047040",
+      "query": "대우건설",
+      "sourceRank": 102,
+      "companyRank": 89,
+      "sourceName": "대우건설",
+      "marketValueRaw": "50,169",
+      "marketValueDisplay": "5조 169억원",
+      "sourceAsOf": "2026-12-10T17:42:26+09:00"
+    },
+    {
+      "symbol": "029780",
+      "query": "삼성카드",
+      "sourceRank": 103,
+      "companyRank": 90,
+      "sourceName": "삼성카드",
+      "marketValueRaw": "49,993",
+      "marketValueDisplay": "4조 9,993억원",
+      "sourceAsOf": "2026-12-10T17:42:23+09:00"
+    },
+    {
+      "symbol": "377300",
+      "query": "카카오페이",
+      "sourceRank": 104,
+      "companyRank": 91,
+      "sourceName": "카카오페이",
+      "marketValueRaw": "48,315",
+      "marketValueDisplay": "4조 8,315억원",
+      "sourceAsOf": "2026-12-10T17:42:22+09:00"
+    },
+    {
+      "symbol": "271560",
+      "query": "오리온",
+      "sourceRank": 106,
+      "companyRank": 92,
+      "sourceName": "오리온",
+      "marketValueRaw": "47,355",
+      "marketValueDisplay": "4조 7,355억원",
+      "sourceAsOf": "2026-12-10T17:42:23+09:00"
+    },
+    {
+      "symbol": "088980",
+      "query": "맥쿼리인프라",
+      "sourceRank": 107,
+      "companyRank": 93,
+      "sourceName": "맥쿼리인프라",
+      "marketValueRaw": "46,408",
+      "marketValueDisplay": "4조 6,408억원",
+      "sourceAsOf": "2026-12-10T17:42:20+09:00"
+    },
+    {
+      "symbol": "241560",
+      "query": "두산밥캣",
+      "sourceRank": 108,
+      "companyRank": 94,
+      "sourceName": "두산밥캣",
+      "marketValueRaw": "46,251",
+      "marketValueDisplay": "4조 6,251억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "175330",
+      "query": "JB금융지주",
+      "sourceRank": 110,
+      "companyRank": 95,
+      "sourceName": "JB금융지주",
+      "marketValueRaw": "45,138",
+      "marketValueDisplay": "4조 5,138억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "353200",
+      "query": "대덕전자",
+      "sourceRank": 111,
+      "companyRank": 96,
+      "sourceName": "대덕전자",
+      "marketValueRaw": "44,278",
+      "marketValueDisplay": "4조 4,278억원",
+      "sourceAsOf": "2026-12-10T17:42:22+09:00"
+    },
+    {
+      "symbol": "138930",
+      "query": "BNK금융지주",
+      "sourceRank": 114,
+      "companyRank": 97,
+      "sourceName": "BNK금융지주",
+      "marketValueRaw": "41,945",
+      "marketValueDisplay": "4조 1,945억원",
+      "sourceAsOf": "2026-12-10T17:42:22+09:00"
+    },
+    {
+      "symbol": "062040",
+      "query": "산일전기",
+      "sourceRank": 115,
+      "companyRank": 98,
+      "sourceName": "산일전기",
+      "marketValueRaw": "41,919",
+      "marketValueDisplay": "4조 1,919억원",
+      "sourceAsOf": "2026-12-10T17:42:21+09:00"
+    },
+    {
+      "symbol": "001440",
+      "query": "대한전선",
+      "sourceRank": 116,
+      "companyRank": 99,
+      "sourceName": "대한전선",
+      "marketValueRaw": "41,648",
+      "marketValueDisplay": "4조 1,648억원",
+      "sourceAsOf": "2026-12-10T17:42:25+09:00"
+    },
+    {
+      "symbol": "004020",
+      "query": "현대제철",
+      "sourceRank": 117,
+      "companyRank": 100,
+      "sourceName": "현대제철",
+      "marketValueRaw": "41,502",
+      "marketValueDisplay": "4조 1,502억원",
+      "sourceAsOf": "2026-12-10T17:42:22+09:00"
+    }
+  ]
+}
