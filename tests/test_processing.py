@@ -158,3 +158,32 @@ def test_rolling_window_cooldown_and_direction():
         ]
     finally:
         db.close()
+
+
+def test_reference_rejects_wrong_session_and_preserves_existing_price():
+    from datetime import date
+
+    from imhear_market_data.alerts import set_reference
+    from imhear_market_data.processing import initialize
+
+    db = connect()
+    dataset = "replay-" + uuid.uuid4().hex
+    day = date(2026, 12, 21)
+    prior = date(2026, 12, 18)
+    try:
+        initialize(db)
+        for invalid in [date(2026, 12, 17), date(2026, 12, 20)]:
+            with pytest.raises(ValueError, match="preceding"):
+                set_reference(db, dataset, "005930", day, invalid, "77000")
+        for _ in range(2):
+            set_reference(db, dataset, "005930", day, prior, "73000")
+        with pytest.raises(ValueError, match="already set"):
+            set_reference(db, dataset, "005930", day, prior, "77000")
+        with db.cursor() as c:
+            c.execute(
+                "SELECT reference_date,price FROM processing_reference WHERE dataset=%s",
+                (dataset,),
+            )
+            assert c.fetchall() == [{"reference_date": prior, "price": 73000}]
+    finally:
+        db.close()

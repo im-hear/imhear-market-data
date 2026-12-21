@@ -5,23 +5,13 @@ import math
 import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
-from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-import holidays
+from imhear_market_data.core.krx import is_trading_day
 
 DEFAULT_CONFIG = Path(__file__).with_name("polling.json")
 KST = ZoneInfo("Asia/Seoul")
-
-
-@lru_cache(maxsize=16)
-def exchange_closures(year):
-    if not 2000 <= year <= 2099:
-        raise ValueError("KRX calendar year outside supported range")
-    return frozenset(
-        holidays.financial_holidays("XKRX", years=year, language="en_US", expand=False)
-    )
 
 
 @dataclass(frozen=True)
@@ -52,7 +42,7 @@ class PollingPolicy:
             return False
         if day in self.extra_open:
             return True
-        return day.weekday() < 5 and day not in exchange_closures(day.year)
+        return is_trading_day(day)
 
     def period_at(self, now):
         if now.tzinfo is None:
