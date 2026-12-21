@@ -9,6 +9,7 @@ from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from imhear_market_data.broker import topic
+from imhear_market_data.core.krx import previous_trading_day
 from imhear_market_data.processing import enqueue
 
 
@@ -37,7 +38,9 @@ def daily_stage(price, base):
     return ("up" if change > 0 else "down", stage) if stage else None
 
 
-def set_reference(db, dataset, symbol, business_date, reference_date, price):
+def set_reference(
+    db, dataset, symbol, business_date, reference_date, price, *, extra_closed=frozenset()
+):
     topic(dataset)
     amount = Decimal(price)
     if (
@@ -48,6 +51,8 @@ def set_reference(db, dataset, symbol, business_date, reference_date, price):
         or reference_date >= business_date
     ):
         raise ValueError("Invalid explicit previous close reference")
+    if reference_date != previous_trading_day(business_date, extra_closed=extra_closed):
+        raise ValueError("Expected the immediately preceding KRX trading day")
     try:
         with db.cursor() as c:
             c.execute(

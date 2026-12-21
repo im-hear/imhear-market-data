@@ -110,7 +110,7 @@ def test_naive_clock_is_rejected():
 
 
 def test_verified_2026_weekday_exchange_closures():
-    from imhear_market_data.news.polling import exchange_closures
+    from imhear_market_data.core.krx import exchange_closures
 
     expected = {
         "2026-01-01",
