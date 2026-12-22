@@ -1,5 +1,7 @@
 # imhear-market-data
 
+[뉴스·공시 RAG 전처리 및 청크 저장](docs/rag-chunks.md)
+
 ## 뉴스·공시 PostgreSQL 이관 (#41)
 
 뉴스·공시 메타데이터·검색 근거·Outbox·checkpoint·호출 예산은 PostgreSQL을 사용합니다.
