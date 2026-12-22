@@ -8,8 +8,8 @@ import psycopg
 from psycopg import IsolationLevel
 from psycopg.rows import dict_row
 
-DOMAINS = {"dart", "news"}
-OUTBOXES = {"dart_outbox", "naver_news_outbox"}
+DOMAINS = {"dart", "news", "rag"}
+OUTBOXES = {"dart_outbox", "naver_news_outbox", "rag_outbox"}
 
 
 def lock_key(name: str) -> int:
