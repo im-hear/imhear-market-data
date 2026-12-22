@@ -3,6 +3,7 @@
 import asyncio
 import io
 import json
+import logging
 import os
 import time
 from datetime import UTC, datetime
@@ -14,6 +15,12 @@ from websockets.exceptions import ConnectionClosed
 from imhear_market_data.kiwoom_rest import KiwoomRest, symbol_code
 from imhear_market_data.kiwoom_ticks import parse_frame, session_date
 from imhear_market_data.settings import KIWOOM_ENDPOINTS, live_dataset
+
+STABLE_DELIVERY_SECONDS = 60
+
+
+class SessionEnded(Exception):
+    """A confirmed subscription ended before the WebSocket transport closed."""
 
 
 async def backoff(seconds):
@@ -73,7 +80,9 @@ async def collect(
     received = 0
     async with httpx.AsyncClient() as client:
         api = KiwoomRest(environment, client)
-        for attempt in range(max_reconnects):
+        attempt = 0
+        while attempt < max_reconnects:
+            first_delivery = None
             session_date(datetime.now(UTC), business_date)
             token = await api.access_token()
             try:
@@ -126,6 +135,9 @@ async def collect(
                             else:
                                 state = "REAL"
                             continue
+                        # Only the observed session-end notice after REG is retryable.
+                        if kind == "SYSTEM" and state == "REAL" and control.get("code") == "R10001":
+                            raise SessionEnded
                         if kind != "REAL" or state != "REAL":
                             raise ValueError("Unexpected WebSocket message or state")
                         now = datetime.now(UTC)
@@ -137,11 +149,31 @@ async def collect(
                             sender.send_many, [(t.symbol, t.wire()) for t in trades]
                         )
                         received += len(trades)
+                        # An ACK or one replayed batch alone cannot reset the retry budget.
+                        if attempt:
+                            delivered = time.monotonic()
+                            if first_delivery is None:
+                                first_delivery = delivered
+                            elif delivered - first_delivery >= STABLE_DELIVERY_SECONDS:
+                                attempt = 0
                         if max_trades and received >= max_trades:
                             record("sessionEnd", received=received)
                             return
-            except (ConnectionClosed, OSError, TimeoutError):
-                record("connectionGap", attempt=attempt + 1, recovery="unverified")
-                if attempt + 1 < max_reconnects:
-                    await backoff(min(2 ** (attempt + 1), 30))
+            except (SessionEnded, ConnectionClosed, OSError, TimeoutError) as exc:
+                reason = "R10001" if isinstance(exc, SessionEnded) else type(exc).__name__
+                record("connectionGap", attempt=attempt + 1, reason=reason, recovery="unverified")
+                logging.warning(
+                    "kiwoom_connection_gap reason=%s attempt=%d limit=%d received=%d",
+                    reason,
+                    attempt + 1,
+                    max_reconnects,
+                    received,
+                )
+                attempt += 1
+                if attempt < max_reconnects:
+                    await backoff(min(2**attempt, 30))
+            except Exception as exc:
+                record("sessionEnd", received=received, reason=type(exc).__name__)
+                raise
+        record("sessionEnd", received=received, reason="attemptsExhausted")
         raise RuntimeError("Kiwoom reconnect attempts exhausted; inspect collection gaps")
