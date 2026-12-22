@@ -177,7 +177,7 @@ class KiwoomRest:
             raise ValueError("Source symbol mismatch")
         return data
 
-    async def minutes(self, symbol, base_date):
+    async def minutes(self, symbol, base_date, *, since=None):
         symbol_code(symbol)
         return await self.pages(
             "ka10080",
@@ -189,8 +189,8 @@ class KiwoomRest:
             },
             "stk_min_pole_chart_qry",
             symbol=symbol,
-            cutoff=("cntr_tm", base_date, "%Y%m%d%H%M%S"),
-            latest_day=True,
+            cutoff=("cntr_tm", since or base_date, "%Y%m%d%H%M%S"),
+            latest_day=since is None,
         )
 
     async def stock_info(self, symbol):

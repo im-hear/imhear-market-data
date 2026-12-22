@@ -21,6 +21,37 @@ def normalize(environment, symbol, price_response, minute_pages, fetched_at):
         raise ValueError("Timezone required")
     if price_response.get("stk_cd") != symbol:
         raise ValueError("Source symbol mismatch")
+    bars = minute_bars(symbol, minute_pages, fetched_at)
+    if bars:
+        latest_day = datetime.fromisoformat(bars[-1]["start"]).astimezone(SEOUL).date()
+        bars = [
+            bar
+            for bar in bars
+            if datetime.fromisoformat(bar["start"]).astimezone(SEOUL).date() == latest_day
+        ]
+    quote = {
+        "schemaVersion": 1,
+        "dataset": dataset,
+        "symbol": symbol,
+        "market": "KRX",
+        "price": money(price_response.get("cur_prc")),
+        "eventTime": None,
+        "receivedAt": fetched_at.astimezone(UTC).isoformat(),
+        "chartAsOf": bars[-1]["start"] if bars else None,
+        "source": "kiwoom-rest-price",
+        "eventId": hashlib.sha256(
+            json.dumps([dataset, symbol, price_response], sort_keys=True).encode()
+        ).hexdigest(),
+        "rawResponse": price_response,
+        "rawMinuteResponse": minute_pages,
+    }
+    return quote, bars
+
+
+def minute_bars(symbol, minute_pages, fetched_at):
+    symbol_code(symbol)
+    if fetched_at.tzinfo is None:
+        raise ValueError("Timezone required")
     bars, seen = [], {}
     for page in minute_pages:
         if page.get("stk_cd") != symbol:
@@ -77,27 +108,4 @@ def normalize(environment, symbol, price_response, minute_pages, fetched_at):
                 }
             )
     bars.sort(key=lambda bar: bar["start"])
-    if bars:
-        latest_day = datetime.fromisoformat(bars[-1]["start"]).astimezone(SEOUL).date()
-        bars = [
-            bar
-            for bar in bars
-            if datetime.fromisoformat(bar["start"]).astimezone(SEOUL).date() == latest_day
-        ]
-    quote = {
-        "schemaVersion": 1,
-        "dataset": dataset,
-        "symbol": symbol,
-        "market": "KRX",
-        "price": money(price_response.get("cur_prc")),
-        "eventTime": None,
-        "receivedAt": fetched_at.astimezone(UTC).isoformat(),
-        "chartAsOf": bars[-1]["start"] if bars else None,
-        "source": "kiwoom-rest-price",
-        "eventId": hashlib.sha256(
-            json.dumps([dataset, symbol, price_response], sort_keys=True).encode()
-        ).hexdigest(),
-        "rawResponse": price_response,
-        "rawMinuteResponse": minute_pages,
-    }
-    return quote, bars
+    return bars
