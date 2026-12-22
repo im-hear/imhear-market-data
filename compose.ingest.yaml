@@ -1,0 +1,52 @@
+name: imhear-documents
+x-worker: &worker
+  build: .
+  restart: on-failure:3
+  networks: [data, outbound]
+  mem_limit: 224m
+  stop_grace_period: 40s
+  logging:
+    driver: local
+    options: {max-size: 5m, max-file: "2"}
+x-db: &db
+  DOCUMENT_PG_HOST: postgres
+  DOCUMENT_PG_PORT: "5432"
+  DOCUMENT_PG_DATABASE: imhear_documents
+  DOCUMENT_PG_USER: document_collector
+  DOCUMENT_PG_PASSWORD: ${DOCUMENT_COLLECTOR_PASSWORD:?required}
+  DOCUMENT_PG_SSLMODE: disable
+  KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+services:
+  schema:
+    <<: *worker
+    profiles: [setup]
+    networks: [data]
+    restart: "no"
+    environment:
+      <<: *db
+      DOCUMENT_PG_USER: imhear_documents
+      DOCUMENT_PG_PASSWORD: ${DOCUMENT_PG_PASSWORD:-}
+    command: [sh, -ec, "python -m imhear_market_data.dart init && python -m imhear_market_data.news init && python -m imhear_market_data.rag init && python -m imhear_market_data.rag.worker init"]
+  filings:
+    <<: *worker
+    environment:
+      <<: *db
+      DART_API_KEY: ${DART_API_KEY:-}
+    command: [python, -m, imhear_market_data.dart, collect, --interval, "300"]
+  headlines:
+    <<: *worker
+    environment:
+      <<: *db
+      NAVER_NEWS_CLIENT_ID: ${NAVER_NEWS_CLIENT_ID:-}
+      NAVER_NEWS_CLIENT_SECRET: ${NAVER_NEWS_CLIENT_SECRET:-}
+    command: [python, -m, imhear_market_data.news, watch, --lookback-hours, "2", --daily-budget, "20000"]
+  verify:
+    <<: *worker
+    profiles: [check]
+    networks: [data]
+    restart: "no"
+    environment: *db
+    command: [python, -m, imhear_market_data.documents.verify]
+networks:
+  data: {external: true, name: imhear-dev_data}
+  outbound: {}
