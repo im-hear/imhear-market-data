@@ -8,10 +8,13 @@
 1. [README](README.md), git status, 작업 이슈를 확인한다. 기존 변경과 보류 브랜치를 보존한다.
 2. [공통 규칙](docs/engineering/team-rules.md)을 읽는다. 개발·리팩터링·계약 변경은
    [이 저장소의 개발 기준](docs/engineering/development.md)에서 해당 도메인 항목을 읽는다.
+   기능 구현·수정·리팩터링·PR 리뷰는 [구조·모듈 기준](docs/engineering/architecture.md)과
+   [예외처리 기준](docs/engineering/error-handling.md)을 함께 적용한다.
    인증·권한·개인 데이터·외부 입력·의존성·배포를 바꾸거나 보안 검토를 할 때는 [보안 정책](SECURITY.md)을 읽는다.
 3. 이슈를 먼저 만들고 원격 develop 기반 작업 브랜치를 만든다. 리뷰만 요청받았으면 체크아웃·파일을 수정하지 않는다.
 4. 변경할 계약·상태·실패 조건과 확인할 결과를 정한다. 미정 금융 정책은 가정으로 구현하지 않는다.
-5. 작은 단위로 구현하고 변경 동작·실패 경로를 검증한다. 실제 명령은 README와 CI를 확인한다.
+5. 작은 단위로 구현하고 변경 동작·실패 경로를 검증한다. 기능 구현·수정·리팩터링 및 PR은
+   [성능 검사 기준](docs/engineering/performance.md)에 따라 영향 평가·측정·전후 비교를 수행한다. 실제 명령은 README와 CI를 확인한다.
 6. 기존 PR 템플릿으로 결과와 미검증 범위를 남긴다. 기능 PR은 develop 대상 Squash,
    develop → main 릴리스는 Merge commit을 사용한다. 팀원 Approve 후 병합한다.
 
@@ -29,6 +32,8 @@
 
 리뷰할 때 [리뷰 운영](docs/engineering/code-review.md)과 변경 도메인의 개발 기준을 읽는다.
 보안 경계와 결함 판단은 [SECURITY.md](SECURITY.md)를 함께 따른다.
+
+- 성능 영향과 측정 증거를 [성능 검사 기준](docs/engineering/performance.md)으로 확인한다. 회귀·예산 위반과 미측정 범위를 구분하고 PR에 결과 또는 해당 없음의 근거가 있는지 검토한다.
 
 - DB 커밋 전 offset 확정, 중복·역순 이벤트의 이중 적재/최신가 후퇴, 실패를 건너뛰어 유실시키는 경로를 찾는다.
 - KIS 필드·시각·부호·단위 오해, 휴장/결측을 추측한 데이터, 재연결 구간 유실을 숨기는 처리를 지적한다.

@@ -40,7 +40,7 @@ def parse_frame(frame, dataset, received_at, business_date):
         if not isinstance(row, dict) or row.get("type") != "0B":
             raise ValueError("Expected stock execution event")
         values = row.get("values")
-        if not isinstance(values, dict) or values.get("9081") != "1":
+        if not isinstance(values, dict) or values.get("9081") != "KRX":
             raise ValueError("Expected explicit KRX exchange")
         clock = values.get("20")
         if not isinstance(clock, str) or not re.fullmatch(r"[0-9]{6}", clock):
@@ -51,13 +51,17 @@ def parse_frame(frame, dataset, received_at, business_date):
         cumulative = values.get("13")
         if not isinstance(cumulative, str) or not re.fullmatch(r"[0-9]{1,15}", cumulative):
             raise ValueError("Invalid cumulative volume")
+        # Kiwoom 0B FID 10 can use one ASCII space in the sign position.
+        price = values.get("10")
+        if isinstance(price, str) and re.fullmatch(r" [0-9]{1,15}", price):
+            price = price[1:]
         result.append(
             Tick(
                 dataset=dataset,
                 symbol=row.get("item"),
                 event_time=when,
                 received_at=received_at,
-                price=unsigned_magnitude(values.get("10"), maximum=999999999999),
+                price=unsigned_magnitude(price, maximum=999999999999),
                 volume=unsigned_magnitude(values.get("15"), maximum=10**12),
                 cumulative_volume=int(cumulative),
                 raw_fields=(json.dumps(row, sort_keys=True, separators=(",", ":")),),

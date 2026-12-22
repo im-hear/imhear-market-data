@@ -36,6 +36,14 @@ def ensure_topics(dataset: str) -> None:
                 raise
 
 
+class DeliveryError(RuntimeError):
+    """Delivery was not fully acknowledged; durable callers must retain their outbox."""
+
+    def __init__(self, message, *, retryable=True):
+        super().__init__(message)
+        self.retryable = retryable
+
+
 class Sender:
     def __init__(self, topic: str):
         self.topic = topic
@@ -55,13 +63,22 @@ class Sender:
 
         def delivered(error, message):
             if error:
-                errors.append(error.code())
+                errors.append(error)
 
         for key, value in messages:
             self.producer.produce(self.topic, key=key, value=value, on_delivery=delivered)
         remaining = self.producer.flush(35)
         if remaining or errors:
-            raise RuntimeError("Kafka delivery failed; replay captured input before continuing")
+            permanent = {
+                KafkaError.TOPIC_AUTHORIZATION_FAILED,
+                KafkaError.CLUSTER_AUTHORIZATION_FAILED,
+                KafkaError.SASL_AUTHENTICATION_FAILED,
+                KafkaError._AUTHENTICATION,
+            }
+            raise DeliveryError(
+                "Kafka delivery failed; replay captured input before continuing",
+                retryable=not any(error.fatal() or error.code() in permanent for error in errors),
+            )
 
     def send(self, key: str, value: bytes) -> None:
         self.send_many([(key, value)])

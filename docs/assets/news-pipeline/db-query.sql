@@ -1,0 +1,1 @@
+SELECT LEFT(document_id,12) AS document_id, LEFT(JSON_UNQUOTE(JSON_EXTRACT(payload,'$.title')),22) AS title, published_at, revision FROM naver_news_documents ORDER BY published_at DESC, document_id LIMIT 3;

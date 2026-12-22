@@ -1,0 +1,38 @@
+# Combine with compose.pipeline.yaml and compose.documents.yaml; init the news schema before starting these workers.
+services:
+  news-collector:
+    build: .
+    profiles: [news]
+    restart: on-failure:3
+    env_file:
+      - ${DOCUMENTS_ENV_FILE:-.env.documents.local}
+    environment:
+      NAVER_NEWS_CLIENT_ID: ${NAVER_NEWS_CLIENT_ID:-}
+      NAVER_NEWS_CLIENT_SECRET: ${NAVER_NEWS_CLIENT_SECRET:-}
+      DOCUMENT_PG_HOST: postgres
+      DOCUMENT_PG_PORT: 5432
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    volumes:
+      - ${NEWS_POLLING_CONFIG:-./src/imhear_market_data/news/polling.json}:/app/news-polling.json:ro
+    command: [python, -m, imhear_market_data.news, watch, --schedule, /app/news-polling.json, --lookback-hours, "2", --daily-budget, "20000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    stop_grace_period: 40s
+  news-publisher:
+    build: .
+    profiles: [news]
+    restart: on-failure:3
+    env_file:
+      - ${DOCUMENTS_ENV_FILE:-.env.documents.local}
+    environment:
+      DOCUMENT_PG_HOST: postgres
+      DOCUMENT_PG_PORT: 5432
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    command: [python, -m, imhear_market_data.news, publish, --create-topic]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    stop_grace_period: 40s

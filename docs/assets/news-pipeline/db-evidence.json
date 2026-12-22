@@ -1,0 +1,33 @@
+{
+  "capturedAtUtc": "2026-12-08T08:48:37.302147+00:00",
+  "mysqlVersion": "8.4.13",
+  "source": "news",
+  "scope": "actual-local-mysql-select",
+  "counts": {
+    "documents": 144,
+    "outbox": 422,
+    "symbolAssociations": 207,
+    "pendingOutbox": 0
+  },
+  "query": "SELECT LEFT(document_id,12) AS document_id, LEFT(JSON_UNQUOTE(JSON_EXTRACT(payload,'$.title')),22) AS title, published_at, revision FROM naver_news_documents ORDER BY published_at DESC, document_id LIMIT 3",
+  "rows": [
+    {
+      "document_id": "0238ced13b8e",
+      "title": "과기정통부-엔비디아, 연세대에 AI-RA",
+      "published_at": "2026-12-08 08:14:00",
+      "revision": 1
+    },
+    {
+      "document_id": "0cdf791eb5ef",
+      "title": "이재용 삼성 회장, 'M&A 성공' 하만",
+      "published_at": "2026-12-08 08:14:00",
+      "revision": 1
+    },
+    {
+      "document_id": "c23b455f49a8",
+      "title": "'반도체 허브' 화성특례시, 기업 성장 ",
+      "published_at": "2026-12-08 08:14:00",
+      "revision": 1
+    }
+  ]
+}

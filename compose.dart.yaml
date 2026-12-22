@@ -1,0 +1,35 @@
+# Combine with compose.pipeline.yaml and compose.documents.yaml; init the DART schema before starting the workers.
+services:
+  dart-collector:
+    build: .
+    profiles: [disclosures]
+    restart: on-failure:3
+    env_file:
+      - ${DOCUMENTS_ENV_FILE:-.env.documents.local}
+    environment:
+      DART_API_KEY: ${DART_API_KEY:-}
+      DOCUMENT_PG_HOST: postgres
+      DOCUMENT_PG_PORT: 5432
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    command: [python, -m, imhear_market_data.dart, collect, --interval, "300"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    stop_grace_period: 40s
+  dart-publisher:
+    build: .
+    profiles: [disclosures]
+    restart: on-failure:3
+    env_file:
+      - ${DOCUMENTS_ENV_FILE:-.env.documents.local}
+    environment:
+      DOCUMENT_PG_HOST: postgres
+      DOCUMENT_PG_PORT: 5432
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    command: [python, -m, imhear_market_data.dart, publish, --create-topic]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    stop_grace_period: 40s

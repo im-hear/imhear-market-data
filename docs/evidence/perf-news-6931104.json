@@ -1,0 +1,55 @@
+{
+  "provider": "news",
+  "revision": "6931104",
+  "environment": "Windows + Docker MySQL 8.4.13",
+  "input": "synthetic, no external requests",
+  "concurrency": 2,
+  "warmupBatches": 1,
+  "documentsPerBatch": 100,
+  "sampleCount": 5,
+  "batchInsertMs": {
+    "samples": [
+      1030.9469000003446,
+      836.9507999996131,
+      834.2451999997138,
+      871.8248000004678,
+      909.7583000002487
+    ],
+    "p50": 871.8248000004678,
+    "p95": 1030.9469000003446,
+    "min": 834.2451999997138,
+    "max": 1030.9469000003446
+  },
+  "batchReplayMs": {
+    "samples": [
+      727.2596000002522,
+      706.3569000001735,
+      754.0339000006497,
+      722.5636999992275,
+      867.4093000008725
+    ],
+    "p50": 727.2596000002522,
+    "p95": 867.4093000008725,
+    "min": 706.3569000001735,
+    "max": 867.4093000008725
+  },
+  "pythonAllocatedPeakBytes": 622114,
+  "storageDuringDeliveryMs": {
+    "samples": [
+      14.821000000665663,
+      16.310900000462425,
+      17.606100000193692,
+      26.73780000077386,
+      12.816799999200157
+    ],
+    "p50": 16.310900000462425,
+    "p95": 26.73780000077386,
+    "min": 12.816799999200157,
+    "max": 26.73780000077386
+  },
+  "blockedStorageAttempts": 0,
+  "targets": {
+    "sourceWritesDuringDelivery": "5/5 succeed within the 1-second lock budget"
+  },
+  "p95Method": "nearest-rank, 5 samples = maximum; not a production SLA"
+}

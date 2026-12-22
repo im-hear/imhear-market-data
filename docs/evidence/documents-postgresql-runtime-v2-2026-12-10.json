@@ -1,0 +1,61 @@
+{
+  "checkedAt": "2026-12-10T07:50:36.975300+00:00",
+  "workers": {
+    "dart-collector": {
+      "appSettingKeys": [
+        "DART_API_KEY",
+        "DOCUMENT_PG_DATABASE",
+        "DOCUMENT_PG_HOST",
+        "DOCUMENT_PG_PASSWORD",
+        "DOCUMENT_PG_PORT",
+        "DOCUMENT_PG_SSLMODE",
+        "DOCUMENT_PG_USER"
+      ],
+      "credentialScopeVerified": true
+    },
+    "dart-publisher": {
+      "appSettingKeys": [
+        "DOCUMENT_PG_DATABASE",
+        "DOCUMENT_PG_HOST",
+        "DOCUMENT_PG_PASSWORD",
+        "DOCUMENT_PG_PORT",
+        "DOCUMENT_PG_SSLMODE",
+        "DOCUMENT_PG_USER"
+      ],
+      "credentialScopeVerified": true
+    }
+  },
+  "pending": {
+    "dart_outbox": 0,
+    "naver_news_outbox": 0
+  },
+  "dartDocuments": 749,
+  "newsDocuments": 77790,
+  "schema": [
+    {
+      "domain": "dart",
+      "version": 2
+    },
+    {
+      "domain": "news",
+      "version": 2
+    }
+  ],
+  "dartCollectionResults": [
+    {
+      "status": "completed",
+      "level": "INFO",
+      "runId": "9a35961fe79f41b19cfbdb0abdb44959",
+      "worker": "dart",
+      "command": "collect",
+      "stage": "collect",
+      "attempt": 1,
+      "elapsedMs": 5021.785,
+      "pages": 8,
+      "observed": 575,
+      "selected": 575,
+      "changed": 5,
+      "targetCount": null
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "documentId": "naver-news:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "documentType": "news-search-result",
+  "source": "naver-api-hub",
+  "eventId": "naver-news:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:2:005930",
+  "version": 2,
+  "symbol": "005930",
+  "association": "configured-search-query",
+  "title": "반도체 공동 투자 발표 정정",
+  "originalUrl": "https://example.test/news/1",
+  "providerUrl": "https://example.test/provider/1",
+  "publishedAt": "2026-12-10T05:00:00+00:00",
+  "collectedAt": "2026-12-10T05:02:00+00:00",
+  "contentHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "searchQuery": "삼성전자",
+  "summary": "삼성전자 검색에서 받은 설명",
+  "summaryType": "provider-search-snippet",
+  "searchSnapshotCollectedAt": "2026-12-10T05:01:00+00:00",
+  "raw": {
+    "title": "반도체 공동 투자 발표",
+    "description": "삼성전자 검색에서 받은 설명",
+    "originallink": "https://example.test/news/1",
+    "link": "https://example.test/provider/1",
+    "pubDate": "Thu, 10 Dec 2026 14:00:00 +0900"
+  },
+  "searchMatches": [
+    {
+      "searchQuery": "삼성전자",
+      "summary": "삼성전자 검색에서 받은 설명",
+      "summaryType": "provider-search-snippet",
+      "collectedAt": "2026-12-10T05:01:00+00:00",
+      "contentHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ],
+  "changeDetectedBy": {
+    "symbol": "000660",
+    "searchQuery": "SK하이닉스",
+    "collectedAt": "2026-12-10T05:02:00+00:00"
+  }
+}

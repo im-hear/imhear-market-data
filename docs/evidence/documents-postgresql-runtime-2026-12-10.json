@@ -1,0 +1,78 @@
+{
+  "checkedAt": "2026-12-10T07:27:47.333164+00:00",
+  "migrationBackup": "Private local backup retained; no source rows deleted",
+  "mysqlSourceRows": {
+    "dart_disclosures": 704,
+    "dart_outbox": 706,
+    "dart_checkpoints": 3,
+    "dart_corporations": 120172,
+    "naver_news_documents": 77790,
+    "naver_news_symbols": 138477,
+    "naver_news_search_snapshots": 138470,
+    "naver_news_outbox": 138721,
+    "naver_news_checkpoints": 827,
+    "naver_news_budget": 3
+  },
+  "postgresRows": {
+    "dart_disclosures": 714,
+    "dart_outbox": 716,
+    "dart_checkpoints": 3,
+    "dart_corporations": 120172,
+    "naver_news_documents": 77790,
+    "naver_news_symbols": 138477,
+    "naver_news_search_snapshots": 138470,
+    "naver_news_outbox": 138721,
+    "naver_news_checkpoints": 827,
+    "naver_news_budget": 3
+  },
+  "sourceNextIdentityAtCutover": {
+    "dart_outbox": 707,
+    "naver_news_outbox": 141529
+  },
+  "pending": {
+    "dart_outbox": 0,
+    "naver_news_outbox": 0
+  },
+  "legacyMissingSnapshots": 7,
+  "appRolePrivileges": {
+    "rolsuper": false,
+    "rolcreatedb": false,
+    "rolcreaterole": false
+  },
+  "latestDartCheckpoint": {
+    "job_key": "dart:kospi:all:all",
+    "completed_at": "2026-12-10T07:26:11.979241+00:00"
+  },
+  "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+  "targetNextIdentity": {
+    "dart_outbox": 717,
+    "naver_news_outbox": 141529
+  },
+  "dartCollectionResults": [
+    {
+      "status": "completed",
+      "level": "INFO",
+      "runId": "6ea9289c82a8477488363c2394315088",
+      "worker": "dart",
+      "command": "collect",
+      "stage": "collect",
+      "attempt": 1,
+      "elapsedMs": 4474.342,
+      "pages": 7,
+      "observed": 540,
+      "selected": 540,
+      "changed": 10,
+      "targetCount": null
+    }
+  ],
+  "dartCollectorCommand": [
+    "python",
+    "-m",
+    "imhear_market_data.dart",
+    "collect",
+    "--interval",
+    "300"
+  ],
+  "newsContinuousCollectionStarted": false,
+  "externalNewsRequestsDuringMigration": 0
+}

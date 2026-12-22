@@ -1,0 +1,32 @@
+{
+  "revision": "issue41-postgres-v2",
+  "environment": "Windows, Python 3.13, Docker postgres PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "databaseEngine": "postgres",
+  "input": "synthetic, 100 articles, two symbols, one query per symbol",
+  "externalRequests": 0,
+  "warmupBatches": 1,
+  "sampleCount": 5,
+  "concurrency": 1,
+  "revisionBatchMs": {
+    "samples": [
+      790.9421999993356,
+      978.018300000258,
+      1117.4339999997756,
+      882.2549999986222,
+      838.1869000004372
+    ],
+    "p50": 882.2549999986222,
+    "p95": 1117.4339999997756,
+    "min": 790.9421999993356,
+    "max": 1117.4339999997756
+  },
+  "misattributedSamsungEventsPerSample": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "proposedBudgetMs": 3000,
+  "p95Method": "nearest-rank, 5 samples = maximum; not a production SLA"
+}

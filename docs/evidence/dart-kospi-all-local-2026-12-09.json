@@ -1,0 +1,80 @@
+{
+  "capturedAtUtc": "2026-12-09T08:49:51.520182+00:00",
+  "scope": "kospi-all",
+  "sourceCommit": "ded554d7a4e1a234ce4a0b52f660c2a048b94d6e",
+  "pollingDelaySeconds": 300,
+  "source": {
+    "documents": 532,
+    "companies": 213,
+    "payloadBytes": 139498
+  },
+  "outbox": {
+    "events": 532,
+    "pending": 0,
+    "payloadBytes": 458437
+  },
+  "perDay": [
+    {
+      "receipt_date": "2026-12-07",
+      "documents": 174
+    },
+    {
+      "receipt_date": "2026-12-08",
+      "documents": 152
+    },
+    {
+      "receipt_date": "2026-12-09",
+      "documents": 206
+    }
+  ],
+  "checkpoint": {
+    "scanned_from": "2026-12-07",
+    "scanned_through": "2026-12-09"
+  },
+  "oneDayVerification": {
+    "date": "2026-12-08",
+    "apiPages": 2,
+    "observed": 152,
+    "selected": 152,
+    "newDocuments": 134,
+    "alreadyPresent": 18,
+    "replayChanged": 0
+  },
+  "firstContinuousCycle": {
+    "pages": 7,
+    "observed": 532,
+    "selected": 532,
+    "changed": 377
+  },
+  "containers": [
+    {
+      "name": "imhear-data-v1-dart-collector-1",
+      "running": true,
+      "restarts": 0,
+      "command": [
+        "python",
+        "-m",
+        "imhear_market_data.dart",
+        "collect",
+        "--interval",
+        "300"
+      ],
+      "imageId": "sha256:b7dd637148fc042f437800aee9de69b8ad48d3141b3d023d0501b5c95a9d314a"
+    },
+    {
+      "name": "imhear-data-v1-dart-publisher-1",
+      "running": true,
+      "restarts": 0,
+      "command": [
+        "python",
+        "-m",
+        "imhear_market_data.dart",
+        "publish",
+        "--create-topic"
+      ],
+      "imageId": "sha256:b4f32c35b7060a2e4f295c46c6a32d7ee64e55f268d114099bbecb982433e2e8"
+    }
+  ],
+  "continuousWorkerStarted": true,
+  "notes": "Metadata payload sizes only; excludes table/index/row overhead, Kafka retention, backups, document body and embeddings. One-day scan limit was 20 pages; ongoing default scans today and preceding two calendar days."
+}

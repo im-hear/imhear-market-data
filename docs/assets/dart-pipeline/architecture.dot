@@ -1,0 +1,34 @@
+digraph Pipeline {
+  graph [rankdir=TB, bgcolor="#ffffff", pad="0.35", nodesep="0.45", ranksep="0.70", dpi=140,
+    fontname="Malgun Gothic", fontsize=24, labelloc=t, label="ImHear · DART 공시 파이프라인 (#35)", compound=true];
+  node [shape=box, style="rounded,filled", fillcolor="#f7f9fc", color="#c5d0e0", penwidth=1.4,
+    fontname="Malgun Gothic", fontsize=17, margin="0.22,0.15", fontcolor="#14253d"];
+  edge [fontname="Malgun Gothic", fontsize=13, color="#475569", arrowsize=0.8, penwidth=1.5];
+  source [label="OpenDART\nlist.json · corpCode.xml\n키는 실행 환경에서만 주입", fillcolor="#eaf1ff", color="#1d4ed8"];
+  client [label="dart.client\n응답·ZIP/XML 크기 제한\n한도/인증 오류 구분 · 유한 재시도"];
+  worker [label="dart.worker\n일자별 페이지 + 겹치는 날짜 재조회\n정정 포함 · 접수일은 날짜 정밀도"];
+  {rank=same; source; client; worker;}
+  source -> client [label="HTTPS GET"];
+  client -> worker [label="검증된 페이지"];
+  subgraph cluster_atomic {
+    label="MySQL · 페이지 단위 원자적 저장"; labelloc=b; labeljust=l; fontsize=18; style="rounded,filled";
+    fillcolor="#f0f6ff"; color="#8eaee7";
+    docs [label="dart_disclosures\n접수번호별 최신 원천 · 버전\npublishedAt = NULL / publishedDate 보존", fillcolor="#ffffff"];
+    outbox [label="dart_outbox\neventId = dart:{접수번호}:{버전}\n문서와 함께 commit", fillcolor="#ffffff"];
+    {rank=same; docs; outbox;}
+    docs -> outbox [style=invis];
+  }
+  worker -> docs [label="원천 + 버전"];
+  worker -> outbox [label="같은 트랜잭션"];
+  checkpoint [label="dart_checkpoints\n범위 전체 저장 후 완료 기록\n실패한 범위는 1페이지부터 재수집", fillcolor="#ffffff"];
+  worker -> checkpoint [label="전체 범위 확인 후"];
+  publisher [label="독립 Outbox Publisher\n한 번 이상 전달 · 단일 발행 잠금\n네트워크 대기 중 원천 저장 잠금 없음", fillcolor="#eaf1ff", color="#1d4ed8"];
+  outbox -> publisher [label="미전달 이벤트 조회"];
+  kafka [label="imhear.disclosures.dart.v1\nkey = 회사코드\nConsumer는 eventId·version으로 중복/역순 처리", fillcolor="#14253d", color="#14253d", fontcolor="#ffffff"];
+  publisher -> kafka [label="acks=all / 전달 실패 시 Outbox 보존"];
+  acknowledgement [label="Kafka 확인 응답 후에만\nOutbox published_at 갱신", fontsize=14, fillcolor="#ffffff"];
+  kafka -> acknowledgement [style=dashed, color="#1d4ed8"];
+  future [label="조회·알림 Consumer / 별도 색인 연동\n후속 작업 · 이번 PR에 미구현", style="rounded,dashed", fillcolor="#ffffff", color="#94a3b8", fontcolor="#475569"];
+  kafka -> future [style=dashed, label="소비 그룹 분리"];
+  corporations [label="dart_corporations\n회사코드 ↔ 종목코드 매핑\n별도 sync-corporations 명령"]; client -> corporations [label="공식 고유번호 ZIP 동기화"];
+}

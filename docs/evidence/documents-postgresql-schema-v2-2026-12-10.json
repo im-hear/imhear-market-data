@@ -1,0 +1,126 @@
+{
+  "checkedAt": "2026-12-10T07:49:03.053916+00:00",
+  "status": "verified",
+  "elapsedSeconds": 18.199,
+  "before": {
+    "dart_disclosures": {
+      "n": 744,
+      "md5": "ecd5b128dc66e3aa9f1ceb3c0212a3b9"
+    },
+    "dart_outbox": {
+      "n": 746,
+      "md5": "81de4cba773e0b403a63e028b9b41028"
+    },
+    "dart_checkpoints": {
+      "n": 3,
+      "md5": "c3fa0335a6eb929354bbbae7a13ea343"
+    },
+    "dart_corporations": {
+      "n": 120172,
+      "md5": "019e5f8540717083f0923f6c903ace29"
+    },
+    "naver_news_documents": {
+      "n": 77790,
+      "md5": "dde0f670f8a857d22cae14db92f99bff"
+    },
+    "naver_news_symbols": {
+      "n": 138477,
+      "md5": "15d4cbd69921be94f396742b825c4bfe"
+    },
+    "naver_news_search_snapshots": {
+      "n": 138470,
+      "md5": "222828ca0754bacb5478c08a8cb609ec"
+    },
+    "naver_news_outbox": {
+      "n": 138721,
+      "md5": "4d523bd10f0bf78e16f1e2be1a21858a"
+    },
+    "naver_news_checkpoints": {
+      "n": 827,
+      "md5": "8d4db550c0742f877507c4518c670900"
+    },
+    "naver_news_budget": {
+      "n": 3,
+      "md5": "4a028ce7510f36b860d13a38b7f2666d"
+    }
+  },
+  "after": {
+    "dart_disclosures": {
+      "n": 744,
+      "md5": "ecd5b128dc66e3aa9f1ceb3c0212a3b9"
+    },
+    "dart_outbox": {
+      "n": 746,
+      "md5": "81de4cba773e0b403a63e028b9b41028"
+    },
+    "dart_checkpoints": {
+      "n": 3,
+      "md5": "c3fa0335a6eb929354bbbae7a13ea343"
+    },
+    "dart_corporations": {
+      "n": 120172,
+      "md5": "019e5f8540717083f0923f6c903ace29"
+    },
+    "naver_news_documents": {
+      "n": 77790,
+      "md5": "dde0f670f8a857d22cae14db92f99bff"
+    },
+    "naver_news_symbols": {
+      "n": 138477,
+      "md5": "15d4cbd69921be94f396742b825c4bfe"
+    },
+    "naver_news_search_snapshots": {
+      "n": 138470,
+      "md5": "222828ca0754bacb5478c08a8cb609ec"
+    },
+    "naver_news_outbox": {
+      "n": 138721,
+      "md5": "4d523bd10f0bf78e16f1e2be1a21858a"
+    },
+    "naver_news_checkpoints": {
+      "n": 827,
+      "md5": "8d4db550c0742f877507c4518c670900"
+    },
+    "naver_news_budget": {
+      "n": 3,
+      "md5": "4a028ce7510f36b860d13a38b7f2666d"
+    }
+  },
+  "schema": [
+    {
+      "domain": "dart",
+      "version": 1,
+      "checksum": "59d43f4d6a3260211268f5dc46e47ff25ea2e72bea99dad86c5fe0e344482ca7"
+    },
+    {
+      "domain": "dart",
+      "version": 2,
+      "checksum": "2b03a6b9574a499f5d22720248bc871468cfd7e4b84f3d0c187853579aafd336"
+    },
+    {
+      "domain": "news",
+      "version": 1,
+      "checksum": "43063219dd4b08d3762013502a9af0fcc34eb70e17f43368319f379e9a29e03f"
+    },
+    {
+      "domain": "news",
+      "version": 2,
+      "checksum": "57637ecb75e3686e50f1c1aaeb46213b85c99c289379a624312534b89ac1a0dd"
+    }
+  ],
+  "payloadTypes": [
+    {
+      "table_name": "dart_disclosures",
+      "data_type": "json"
+    },
+    {
+      "table_name": "naver_news_documents",
+      "data_type": "json"
+    },
+    {
+      "table_name": "naver_news_search_snapshots",
+      "data_type": "json"
+    }
+  ],
+  "method": "Counts and ordered full payload/row text hashes before/after, workers stopped; original v1 migration files unchanged"
+}

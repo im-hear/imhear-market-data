@@ -14,11 +14,15 @@ dependencies = [
     "pydantic>=2.10,<3",
     "redis>=8.2,<9",
     "tzdata>=2026.6",
+    "psycopg[binary]>=3.2,<4",
+    "holidays>=0.110,<0.111",
 ]
 
 [project.scripts]
+market-backfill = "imhear_market_data.minute_history:main"
 market-data = "imhear_market_data.cli:main"
 market-process = "imhear_market_data.processing_cli:main"
+market-reference = "imhear_market_data.previous_close:main"
 
 [dependency-groups]
 dev = ["httpx>=0.28,<1", "pytest>=8,<10", "ruff>=0.11,<1"]

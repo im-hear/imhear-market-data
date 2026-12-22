@@ -2,6 +2,10 @@
 
 ## 구조와 수집 경계
 
+[구조·모듈 기준](architecture.md)은 신규 코드 위치·상태 소유권·영속성 선택의 기본값이다.
+[예외처리 기준](error-handling.md)은 오류 분류·응답·재시도·로그·사용자 안내의 공통 계약이다.
+기존 코드의 전환은 소비자 호환성과 회귀 검증을 포함한 작은 PR로 진행한다.
+
 - Python·uv·FastAPI 버전은 pyproject.toml·uv.lock·CI를 따른다.
   API 시작과 수집기/Consumer/스케줄러 실행을 구분하고 import만으로 외부 구독·Worker를 시작하지 않는다.
 - src/imhear_market_data 안에서 provider adapter, 이벤트 schema, Producer/Consumer,

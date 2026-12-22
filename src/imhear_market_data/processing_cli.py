@@ -52,6 +52,13 @@ def parser():
     ref.add_argument("--business-date", type=date.fromisoformat, required=True)
     ref.add_argument("--reference-date", type=date.fromisoformat, required=True)
     ref.add_argument("--price", required=True)
+    ref.add_argument(
+        "--extra-closed-date",
+        action="append",
+        type=date.fromisoformat,
+        default=[],
+        help="Additional confirmed KRX closure (YYYY-MM-DD). Repeat for multiple dates.",
+    )
     return p
 
 
@@ -70,7 +77,13 @@ def run(args):
             ensure_event_topic(args.dataset)
         elif args.command == "reference":
             set_reference(
-                db, args.dataset, args.symbol, args.business_date, args.reference_date, args.price
+                db,
+                args.dataset,
+                args.symbol,
+                args.business_date,
+                args.reference_date,
+                args.price,
+                extra_closed=frozenset(args.extra_closed_date),
             )
         elif args.command == "bars":
             from imhear_market_data.chart import aggregate_bars, validate_range
