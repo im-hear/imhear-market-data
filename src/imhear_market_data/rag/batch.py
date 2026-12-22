@@ -38,15 +38,22 @@ def prepare(db, news, limit):
                 filing(db, client, row["receipt_no"])
 
 
-def nearest(db, model, symbol, query):
+def nearest(db, model, symbol, query, source=None):
     vector = str(model.embed([query])[0])
     with db.transaction():
         return db.execute(
             """SELECT d.document_id, v.embedding <=> %s::vector AS distance
             FROM rag_documents d JOIN rag_vectors v USING(document_id, revision, chunk_version)
             WHERE NOT d.deleted AND d.symbol=%s AND v.model_version=%s
+              AND d.chunk_version=%s AND d.source=ANY(%s)
             ORDER BY distance, d.document_id, v.ordinal LIMIT 1""",
-            (vector, symbol, VERSION),
+            (
+                vector,
+                symbol,
+                VERSION,
+                CHUNK_VERSION,
+                [source] if source else ["opendart", "wikinews"],
+            ),
         ).fetchone()
 
 
@@ -56,6 +63,7 @@ def main():
     parser.add_argument("--dart-limit", type=int, default=0)
     parser.add_argument("--symbol", required=True)
     parser.add_argument("--query", required=True)
+    parser.add_argument("--verify-source", choices=["opendart", "wikinews"])
     args = parser.parse_args()
     if not 0 <= args.dart_limit <= 100 or not 1 <= len(args.query.strip()) <= 500:
         parser.error("Invalid batch limit or query")
@@ -63,7 +71,10 @@ def main():
         model.check_model()
         prepare(db, args.news, args.dart_limit)
         print("indexed", backfill(db, model))
-        hit = nearest(db, model, args.symbol, args.query)
+        source = args.verify_source
+        if not source and bool(args.dart_limit) != bool(args.news):
+            source = "opendart" if args.dart_limit else "wikinews"
+        hit = nearest(db, model, args.symbol, args.query, source)
         if not hit:
             raise SystemExit("No matching indexed documents")
         print("nearest", hit["document_id"], "distance", round(hit["distance"], 4))
