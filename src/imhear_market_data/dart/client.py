@@ -141,6 +141,11 @@ class DartClient:
             self._sleep(max(min(2**attempt + random.uniform(0, 1), 8), error.retry_after))
         raise AssertionError("Unreachable")
 
+    def original(self, receipt: str) -> bytes:
+        if not re.fullmatch(r"[0-9]{14}", receipt):
+            raise ValueError("Invalid receipt number")
+        return self._get("document.xml", {"rcept_no": receipt}, limit=8_000_000)
+
     def page(self, day: date, number: int, corp_code: str = "", *, corp_cls: str = "") -> Page:
         if number < 1 or (corp_code and not re.fullmatch(r"\d{8}", corp_code)):
             raise ValueError("Invalid DART page or corporation code")
