@@ -1,0 +1,12 @@
+# Use together with compose.documents.yaml on a PostgreSQL 17 installation.
+services:
+  postgres:
+    image: pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
+  ollama:
+    image: ollama/ollama@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d
+    ports:
+      - "127.0.0.1:${RAG_OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - rag_models:/root/.ollama
+volumes:
+  rag_models:
