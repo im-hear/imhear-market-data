@@ -90,7 +90,7 @@ def test_websocket_quote_delivery_recovers_cache_and_retries_same_event(monkeypa
     import time
 
     from confluent_kafka import Consumer
-    from test_kiwoom_collector import Socket, setup
+    from test_kiwoom_collector import setup, subscribed
     from test_quote_events import events
 
     from imhear_market_data import kiwoom_collector as collector
@@ -101,10 +101,10 @@ def test_websocket_quote_delivery_recovers_cache_and_retries_same_event(monkeypa
     from imhear_market_data.storage import connect
 
     dataset = "replay-kiwoom-" + uuid.uuid4().hex
-    socket = Socket(
-        [{"trnm": "LOGIN", "return_code": 0}, {"trnm": "REG", "return_code": 0}, frame()]
-    )
-    setup(monkeypatch, [socket])
+    # The new subscription replays the last trade, then an older trade.
+    first = subscribed(frame(), {"trnm": "SYSTEM", "code": "R10001"})
+    older = frame(**{"20": "090000", "13": "100", "10": "+69000"})
+    setup(monkeypatch, [first, subscribed(frame(), older)])
     # Synthetic provider frames must never enter a live namespace.
     monkeypatch.setattr(collector, "live_dataset", lambda *args: dataset)
     db, cache = connect(), cache_client()
@@ -116,7 +116,7 @@ def test_websocket_quote_delivery_recovers_cache_and_retries_same_event(monkeypa
         with (tmp_path / "synthetic-capture.jsonl").open("w") as capture:
             asyncio.run(
                 collector.collect(
-                    "paper", ["005930"], Sender(topic(dataset)), capture, DAY, max_trades=1
+                    "paper", ["005930"], Sender(topic(dataset)), capture, DAY, max_trades=3
                 )
             )
         client = consumer(dataset, dataset)
@@ -153,6 +153,18 @@ def test_websocket_quote_delivery_recovers_cache_and_retries_same_event(monkeypa
             expected["data"]["receivedAt"]
         )
 
+        # Reconnected duplicate is idempotent. Late input updates the bar only.
+        for duplicate in (1, 0):
+            result = {"input": 0}
+            deadline = time.monotonic() + 20
+            while not result["input"] and time.monotonic() < deadline:
+                result = worker.consume_one(client, db, cache, dataset)
+            assert result["input"] == 1 and result["duplicates"] == duplicate
+        assert latest_quote(db, dataset, "005930").event_id == tick.event_id
+        assert json.loads(cache.hget(cache_key(dataset, "005930"), "payload")) == cached
+        assert events(db, dataset) == [expected]
+        assert events(db, dataset, "bar.updated")[-1]["data"]["volume"] == 6
+
         sender = Sender(worker.event_topic(dataset))
 
         def ack_then_fail(key, value):
@@ -164,6 +176,7 @@ def test_websocket_quote_delivery_recovers_cache_and_retries_same_event(monkeypa
             publish_one(db, dataset, ack_then_fail)
         assert publish_one(db, dataset, sender.send) == 1
         assert publish_one(db, dataset, sender.send) == 1  # Existing bar.updated still delivered.
+        assert publish_one(db, dataset, sender.send) == 1  # Late bar correction.
         assert publish_one(db, dataset, sender.send) == 0
         delivered = Consumer(
             {
@@ -176,13 +189,18 @@ def test_websocket_quote_delivery_recovers_cache_and_retries_same_event(monkeypa
         delivered.subscribe([worker.event_topic(dataset)])
         messages = []
         deadline = time.monotonic() + 20
-        while len(messages) < 3 and time.monotonic() < deadline:
+        while len(messages) < 4 and time.monotonic() < deadline:
             message = delivered.poll(1)
             if message is not None:
                 assert message.error() is None
                 assert message.key() == b"005930"
                 messages.append(json.loads(message.value()))
-        assert [m["type"] for m in messages] == ["quote.updated", "quote.updated", "bar.updated"]
+        assert [m["type"] for m in messages] == [
+            "quote.updated",
+            "quote.updated",
+            "bar.updated",
+            "bar.updated",
+        ]
         assert messages[0] == messages[1] == expected
     finally:
         if client is not None:
