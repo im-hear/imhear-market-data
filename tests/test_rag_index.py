@@ -82,6 +82,7 @@ def test_replay_after_failure(rag_db):
         assert not db.execute("SELECT * FROM rag_search").fetchall()
     client.embed.side_effect = lambda texts: [UNIT] * len(texts)
     assert handle(db, client, consumer, msg) == 17
+    assert len(client.embed.call_args.args[0]) == 1
     consumer.commit.assert_called_once_with(message=msg, asynchronous=False)
     assert handle(db, client, consumer, msg) == 0
     assert backfill(db, client) == 0

@@ -30,7 +30,7 @@ def handle(db, embedder, consumer, msg):
     if msg.topic() != TOPIC or msg.key() != event.documentId.encode():
         raise ValueError("Unexpected event key")
     # Events are invalidation signals. Never use event content as model input.
-    count = index_one(db, embedder, event.documentId)
+    count = index_one(db, embedder, event.documentId, budget=480)
     partitions = consumer.commit(message=msg, asynchronous=False)
     if not partitions or any(p.error for p in partitions):
         raise RuntimeError("Kafka commit failed")

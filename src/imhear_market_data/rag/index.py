@@ -1,7 +1,6 @@
 """Index the latest persisted revision only. Never wait for inference under a DB lock."""
 
 import json
-from array import array
 from pathlib import Path
 from time import monotonic
 
@@ -13,6 +12,7 @@ from .store import _lock
 
 def migrate(db):
     migrate_schema(db, "rag", Path(__file__).with_name("vectors.sql"), version=2)
+    migrate_schema(db, "rag", Path(__file__).with_name("stage.sql"), version=3)
 
 
 def _complete(db, identity, count):
@@ -24,53 +24,76 @@ def _complete(db, identity, count):
     return row["n"] == count
 
 
-def index_one(db, embedder, identity, *, force=False):
-    with db.transaction():
-        chunks = db.execute(
-            """SELECT revision,chunk_version,ordinal,content FROM rag_chunks
-            WHERE document_id=%s ORDER BY ordinal""",
-            (identity,),
-        ).fetchall()
-        if not chunks or (not force and _complete(db, identity, len(chunks))):
-            return 0
-    version = (chunks[0]["revision"], chunks[0]["chunk_version"])
-    vectors = []
-    deadline = monotonic() + 480
-    for start in range(0, len(chunks), BATCH):
-        if monotonic() > deadline:
-            raise TimeoutError("Embedding deadline exceeded")
-        batch = chunks[start : start + BATCH]
-        vectors.extend(array("f", v) for v in embedder.embed([c["content"] for c in batch]))
+def _current(db, identity, version):
+    doc = _lock(db, identity)
+    return doc and not doc["deleted"] and (doc["revision"], doc["chunk_version"]) == version
 
+
+def index_one(db, embedder, identity, *, force=False, budget=None):
     with db.transaction():
         doc = _lock(db, identity)
-        if (
-            not doc
-            or doc["deleted"]
-            or (doc["revision"], doc["chunk_version"]) != version
-            or (not force and _complete(db, identity, len(chunks)))
-        ):
+        if not doc or doc["deleted"]:
+            return 0
+        version = (doc["revision"], doc["chunk_version"])
+        count = db.execute(
+            "SELECT count(*) AS n FROM rag_chunks WHERE document_id=%s", (identity,)
+        ).fetchone()["n"]
+        if not count:
+            raise ValueError("Missing live chunks")
+        if not force and _complete(db, identity, count):
+            return 0
+    start = monotonic()
+    while True:
+        with db.transaction():
+            batch = db.execute(
+                """SELECT c.ordinal,c.content FROM rag_chunks c
+                WHERE c.document_id=%s AND c.revision=%s AND c.chunk_version=%s
+                AND NOT EXISTS (SELECT 1 FROM rag_vector_stage s WHERE
+                s.document_id=c.document_id AND s.revision=c.revision
+                AND s.chunk_version=c.chunk_version AND s.ordinal=c.ordinal
+                AND s.model_version=%s)
+                ORDER BY c.ordinal LIMIT %s""",
+                (identity, *version, VERSION, BATCH),
+            ).fetchall()
+        if not batch:
+            break
+        if budget is not None and monotonic() - start > budget:
+            raise TimeoutError("Resume staged batches on replay")
+        vectors = embedder.embed([c["content"] for c in batch])
+        with db.transaction():
+            if not _current(db, identity, version):
+                return 0
+            if not force and _complete(db, identity, count):
+                return 0
+            with db.cursor() as cur:
+                cur.executemany(
+                    """INSERT INTO rag_vector_stage
+                    (document_id,revision,chunk_version,ordinal,model_version,embedding)
+                    VALUES (%s,%s,%s,%s,%s,%s::vector) ON CONFLICT DO NOTHING""",
+                    (
+                        (identity, *version, c["ordinal"], VERSION, json.dumps(v, allow_nan=False))
+                        for c, v in zip(batch, vectors, strict=True)
+                    ),
+                )
+
+    with db.transaction():
+        if not _current(db, identity, version) or (not force and _complete(db, identity, count)):
             return 0
         db.execute(
             "DELETE FROM rag_vectors WHERE document_id=%s AND model_version=%s", (identity, VERSION)
         )
-        with db.cursor() as cur:
-            cur.executemany(
-                """INSERT INTO rag_vectors
-                (document_id,revision,chunk_version,ordinal,model_version,embedding)
-                VALUES (%s,%s,%s,%s,%s,%s::vector)""",
-                (
-                    (
-                        identity,
-                        *version,
-                        c["ordinal"],
-                        VERSION,
-                        json.dumps(v.tolist(), allow_nan=False),
-                    )
-                    for c, v in zip(chunks, vectors, strict=True)
-                ),
-            )
-    return len(chunks)
+        inserted = db.execute(
+            """WITH ready AS (
+            DELETE FROM rag_vector_stage WHERE document_id=%s AND model_version=%s
+            RETURNING document_id,revision,chunk_version,ordinal,model_version,embedding)
+            INSERT INTO rag_vectors
+            (document_id,revision,chunk_version,ordinal,model_version,embedding)
+            SELECT * FROM ready""",
+            (identity, VERSION),
+        ).rowcount
+        if inserted != count:
+            raise ValueError("Incomplete vector set")
+    return count
 
 
 def backfill(db, embedder, *, force=False):
