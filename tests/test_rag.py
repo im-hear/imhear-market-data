@@ -114,3 +114,13 @@ def test_dart_pipeline(rag_db):
     row = db.execute("SELECT * FROM rag_documents").fetchone()
     assert row["published_at"] is None
     assert row["collected_at"] == datetime(2026, 12, 7, tzinfo=UTC)
+
+
+def test_html_filing_with_void_tags():
+    html = """<html><head><meta charset="UTF-8"><title>제외</title></head>
+    <body><table><tr><td>현금배당</td><td>500원<br>보통주</td></tr></table>
+    <script>제외</script><style>제외</style><p>이사회 &amp; 주주</p></body></html>"""
+    assert extract(archive(html), RECEIPT) == "현금배당\n500원\n보통주\n이사회 & 주주"
+    for markup in ("<html><head>제목</head></html>", "<html><body>미완료", "<html><body></body>"):
+        with pytest.raises(ValueError):
+            extract(archive(markup), RECEIPT)
