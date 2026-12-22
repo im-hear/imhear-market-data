@@ -47,6 +47,22 @@ def test_signed_trade_and_original_identity():
     assert changed.fingerprint != tick.fingerprint
 
 
+def test_blank_price_sign_keeps_original_row_in_mixed_batch():
+    batch = json.loads(frame())
+    row = json.loads(frame(**{"10": " 30350", "13": "105", "15": "-2"}))["data"][0]
+    batch["data"].append(row)
+    first, second = parse_frame(json.dumps(batch), "live-kiwoom-paper", NOW, DAY)
+    assert (first.price, second.price, second.volume) == (70000, 30350, 2)
+    assert json.loads(second.raw_fields[0]) == row
+    assert Tick.from_wire(second.wire()) == second
+
+
+@pytest.mark.parametrize("price", [" 0", "  123", " +123", "123 ", "\t123", " 12 3", " "])
+def test_only_one_blank_sign_is_allowed_for_price(price):
+    with pytest.raises(ValueError):
+        parse_frame(frame(**{"10": price}), "live-kiwoom-paper", NOW, DAY)
+
+
 def test_documented_krx_exchange_name_is_accepted():
     tick = parse_frame(frame(**{"9081": "KRX"}), "live-kiwoom-paper", NOW, DAY)[0]
     assert tick.market == "KRX"

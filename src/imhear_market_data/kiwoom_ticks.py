@@ -51,13 +51,17 @@ def parse_frame(frame, dataset, received_at, business_date):
         cumulative = values.get("13")
         if not isinstance(cumulative, str) or not re.fullmatch(r"[0-9]{1,15}", cumulative):
             raise ValueError("Invalid cumulative volume")
+        # Kiwoom 0B FID 10 can use one ASCII space in the sign position.
+        price = values.get("10")
+        if isinstance(price, str) and re.fullmatch(r" [0-9]{1,15}", price):
+            price = price[1:]
         result.append(
             Tick(
                 dataset=dataset,
                 symbol=row.get("item"),
                 event_time=when,
                 received_at=received_at,
-                price=unsigned_magnitude(values.get("10"), maximum=999999999999),
+                price=unsigned_magnitude(price, maximum=999999999999),
                 volume=unsigned_magnitude(values.get("15"), maximum=10**12),
                 cumulative_volume=int(cumulative),
                 raw_fields=(json.dumps(row, sort_keys=True, separators=(",", ":")),),
