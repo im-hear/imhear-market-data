@@ -83,6 +83,7 @@ def parser():
     listing = commands.add_parser("stock-list")
     listing.add_argument("--market", choices=["0", "10"], required=True)
     listing.add_argument("--output", type=Path, required=True)
+    listing.add_argument("--store", action="store_true")
     return result
 
 
@@ -181,6 +182,10 @@ def run(args):
                 from imhear_market_data.daily_storage import persist
 
                 print(json.dumps(persist(data)))
+            if args.command == "stock-list" and args.store:
+                from imhear_market_data.catalog_storage import persist
+
+                print(json.dumps({"stored": persist([data])}))
 
 
 def main():
