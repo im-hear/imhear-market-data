@@ -12,7 +12,7 @@ uv run --env-file .env.documents.local --env-file .env.dart.local python -m imhe
 
 - 뉴스는 운영자가 사용 범위와 출처를 확인한 Wikinews 텍스트를 한 줄에 한 건씩 가져온다. 실시간 수집은 포함하지 않는다. 네이버 API 검색 결과의 제목·요약·검색 원본은 읽지 않는다. 사용자 제출 파일은 받지 않는다.
 - 예제는 [Wikinews 기여자, Samsung releases its first tablet computer](https://en.wikinews.org/wiki/Samsung_releases_its_first_tablet_computer) 기사 일부의 한국어 요약이다. [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/)에 따라 원문 링크와 출처, 변경 사실을 함께 표시한다. 이미지와 제3자 자료는 제외한다. 실제 입력도 출처별 라이선스와 외부 전달 조건을 검토한다.
-- [OpenDART 공시서류 원본](https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019003)은 DART_API_KEY가 필요하다. 접수번호와 같은 이름의 XML에서 BODY만 읽는다. 첨부물은 제외한다. 압축 8MB, XML 16MB, 정제 후 200만 자까지다. 실패하면 해당 문서를 저장하지 않고 종료하며 재실행하면 미처리 문서부터 재개한다.
+- [OpenDART 공시서류 원본](https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS001&apiId=2019003)은 DART_API_KEY가 필요하다. 접수번호와 같은 이름의 .xml 파일에서 BODY만 읽는다. HTML로 제공된 거래소 공시는 HTML 본문만 추출하고 스크립트, 스타일, 바이너리 및 템플릿은 제외한다. 첨부물은 제외한다. 압축 8MB, XML 16MB, 정제 후 200만 자까지다. 실패하면 해당 문서를 저장하지 않고 종료하며 재실행하면 미처리 문서부터 재개한다.
 - published_at이 없으면 published_date만 보존한다. collected_at은 원천 수집 시각, prepared_at은 본문 준비 시각이다. 과거 시점 검색은 세 시각과 날짜 정밀도를 모두 고려해야 한다.
 - 청크는 NFC 정제 본문 기준 최대 800자, 겹침 없이 줄바꿈·공백을 우선한다. start_pos 포함, end_pos 제외다. 변경된 원문은 revision을 높이고 분할 방식 변경 시 CHUNK_VERSION을 높인다.
 - 같은 버전의 내용 충돌은 중단한다. 새 버전은 청크를 교체하며 삭제는 해당 버전의 재수집을 막는다. 특정 버전 철회 예시는 아래와 같다.
