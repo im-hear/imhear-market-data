@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from imhear_market_data.dart.client import DartClient
 from imhear_market_data.documents.postgres import connect, lock_key
 
-from .embedding import VERSION, Embedder
+from .embedding import BATCH, VERSION, Embedder
 from .index import index_one
 from .source import CHUNK_VERSION
 from .store import filing
@@ -58,12 +58,14 @@ class Queue:
         return {"attempts": len(rows), "changed": changed, "failures": failures}
 
 
-def cycle(db, model, dart, sources, vectors, limit):
+def cycle(db, model, dart, sources, vectors, limit, batch_size=BATCH):
     started = time.monotonic()
     stats = {}
     if dart:
         stats["filings"] = sources.run(db, limit, lambda n: filing(db, dart, n))
-    stats["vectors"] = vectors.run(db, limit, lambda key: index_one(db, model, key, budget=480))
+    stats["vectors"] = vectors.run(
+        db, limit, lambda key: index_one(db, model, key, budget=480, batch_size=batch_size)
+    )
     stats["elapsedMs"] = round(1000 * (time.monotonic() - started))
     print(json.dumps(stats), flush=True)
     return any(s["failures"] for s in stats.values() if isinstance(s, dict))
@@ -73,6 +75,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--interval", type=int, default=300)
     parser.add_argument("--limit", type=int, default=10)
+    parser.add_argument("--batch-size", type=int, choices=range(1, BATCH + 1), default=BATCH)
     parser.add_argument("--dart", action="store_true")
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args()
@@ -93,7 +96,7 @@ def main():
             stack.callback(dart.close)
         while True:
             model.check_model()
-            failed = cycle(db, model, dart, sources, vectors, args.limit)
+            failed = cycle(db, model, dart, sources, vectors, args.limit, args.batch_size)
             if args.once:
                 return int(failed)
             time.sleep(args.interval)

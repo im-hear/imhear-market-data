@@ -124,3 +124,8 @@ def test_html_filing_with_void_tags():
     for markup in ("<html><head>제목</head></html>", "<html><body>미완료", "<html><body></body>"):
         with pytest.raises(ValueError):
             extract(archive(markup), RECEIPT)
+
+
+def test_literal_ampersand_in_dart_xml_and_attribute():
+    xml = '<DOC><BODY><P ENG="trading & planning">S&T &amp; <![CDATA[A&B]]></P></BODY></DOC>'
+    assert extract(archive(xml), RECEIPT) == "S&T & A&B"

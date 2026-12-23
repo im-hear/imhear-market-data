@@ -47,3 +47,14 @@ def test_pg_pending_replay_and_revision(rag_db):
     assert run()["attempts"] == 0
     article(rag_db, item.model_copy(update={"version": item.version + 1, "text": "변경"}))
     assert run()["changed"] == 1
+
+
+def test_scheduler_batch_bounds():
+    import pytest
+
+    from imhear_market_data.rag.embedding import BATCH
+    from imhear_market_data.rag.index import index_one
+
+    for size in (0, BATCH + 1):
+        with pytest.raises(ValueError, match="batch size"):
+            index_one(None, None, "unreachable", batch_size=size)

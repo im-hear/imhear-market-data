@@ -102,7 +102,17 @@ def extract(archive: bytes, receipt: str) -> str:
         if not parser.complete or not text:
             raise ValueError("Missing or incomplete HTML filing body")
         return text
-    root = ElementTree.fromstring(xml)
+    try:
+        root = ElementTree.fromstring(xml)
+    except ElementTree.ParseError:
+        # Issuers sometimes submit unescaped ampersands in text or ENG attributes.
+        # Keep CDATA and valid references intact. Still reject malformed structure.
+        parts = re.split(r"(<!\[CDATA\[.*?\]\]>)", xml, flags=re.DOTALL)
+        for i in range(0, len(parts), 2):
+            parts[i] = re.sub(
+                r"&(?!amp;|lt;|gt;|quot;|apos;|#[0-9]+;|#x[0-9a-fA-F]+;)", "&amp;", parts[i]
+            )
+        root = ElementTree.fromstring("".join(parts))
     body = root.find(".//BODY")
     if body is None:
         raise ValueError("Missing filing body")
