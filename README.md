@@ -1,6 +1,8 @@
 # imhear-market-data
 
 [뉴스·공시 RAG 전처리 및 청크 저장](docs/rag-chunks.md)
+[정책브리핑 허용 원문 수집](docs/policy-news.md)
+
 [로컬 BGE-M3 및 pgvector 색인 Worker](docs/rag-index.md)
 
 
