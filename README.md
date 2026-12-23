@@ -1,6 +1,8 @@
 # imhear-market-data
 
 [뉴스·공시 RAG 전처리 및 청크 저장](docs/rag-chunks.md)
+[정책브리핑 허용 원문 수집](docs/policy-news.md)
+
 [로컬 BGE-M3 및 pgvector 색인 Worker](docs/rag-index.md)
 
 
@@ -152,3 +154,5 @@ MARKET_PROVIDER=kiwoom KIWOOM_ENV=paper uv run market-backfill --symbols 005930 
 체결·현재가·기존 REST 행을 갱신하지 않는다. 동시 삽입 충돌은 롤백 후 한 번 재조회한다.
 재실행으로 누락을 복구할 수 있지만 공급자가 주지 않은 분이나 부분 수집된 체결 봉은 보장하지 않는다.
 first/last는 공급자 관측 범위다. 휴장과 공백을 구분하도록 이전 거래일을 REST 봉에 기록한다.
+
+[EC2 문서 수집과 적재 검증](docs/ec2-documents.md)

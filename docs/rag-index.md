@@ -60,3 +60,20 @@ RAG_PG_TEST=1 RAG_LIVE=1 uv run pytest -qs tests/live_rag.py
 ~~~
 
 로컬 Docker에서 PostgreSQL 17 + pgvector, Kafka 3.9.1, Ollama BGE-M3로 Wikinews 한국어 요약 1개를 색인했다. 같은 이벤트를 다시 처리한 결과 추가 색인은 0건이다. 예열 후 한 청크를 10회 순차 재색인한 p50은 4,086.46ms, 최대는 4,977.53ms였다. 한국어 질의와의 코사인 거리는 0.2619였다. 단일 문서 검색 경로 검증이며 순위 품질이나 운영 처리량은 평가하지 않았다.
+
+## 주기 실행 (#70)
+
+BGE-M3를 준비한 별도 실행 호스트에서 DB 색인 계정과 로컬 Ollama 포트를 주입한다.
+공시 다운로드까지 수행할 때만 DART_API_KEY와 --dart를 사용한다.
+기존 #63 HTML 파싱 수정도 반영한 뒤 실행한다.
+
+```sh
+uv run python -m imhear_market_data.rag.scheduler --dart --limit 10 --once
+uv run python -m imhear_market_data.rag.scheduler --dart --limit 10 --interval 300
+```
+
+한 DB당 한 프로세스로 실행한다. 두 큐 각각 최대 10건을 처리한 뒤 300초 대기한다.
+filings.changed는 저장 문서 수, vectors.changed는 반영 청크 수다. attempts, failures,
+elapsedMs와 실패 ID를 확인한다. 실패 문서는 다음 순회에서 다시 시도한다.
+단발 실행은 부분 실패 시 1로 종료한다. DB나 모델 연결 실패 시 감독 프로세스에서
+재시작한다. 장기 실패 ID는 원본 형식과 사용량 한도를 확인한다.

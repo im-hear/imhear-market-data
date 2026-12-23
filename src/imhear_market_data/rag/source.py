@@ -4,6 +4,7 @@ import io
 import re
 import unicodedata
 from datetime import date, timedelta, timezone
+from html.parser import HTMLParser
 from typing import Literal, Self
 from xml.etree import ElementTree
 from zipfile import ZipFile
@@ -53,6 +54,35 @@ def clean(value: str) -> str:
     return "\n".join(line for part in text.splitlines() if (line := " ".join(part.split())))
 
 
+class _FilingHTML(HTMLParser):
+    """Some exchange notices use HTML with unclosed meta and br tags in the .xml file."""
+
+    def __init__(self):
+        super().__init__()
+        self.in_body = False
+        self.complete = False
+        self.ignore = []
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "body" and not self.complete:
+            self.in_body = True
+        if self.in_body and tag in {"script", "style", "binary", "template"}:
+            self.ignore.append(tag)
+
+    def handle_endtag(self, tag):
+        if self.ignore:
+            if tag == self.ignore[-1]:
+                self.ignore.pop()
+        elif tag == "body" and self.in_body:
+            self.in_body = False
+            self.complete = True
+
+    def handle_data(self, data):
+        if self.in_body and not self.ignore and data.strip():
+            self.parts.append(data)
+
+
 def extract(archive: bytes, receipt: str) -> str:
     with ZipFile(io.BytesIO(archive)) as z:
         files = [f for f in z.infolist() if f.filename.lower() == receipt + ".xml"]
@@ -64,6 +94,14 @@ def extract(archive: bytes, receipt: str) -> str:
     xml = raw.decode(encoding)
     if "<!DOCTYPE" in xml.upper() or "<!ENTITY" in xml.upper():
         raise ValueError("DTD not allowed")
+    if re.match(r"\s*<html(?:\s|>)", xml, re.IGNORECASE):
+        parser = _FilingHTML()
+        parser.feed(xml)
+        parser.close()
+        text = clean("\n".join(parser.parts))
+        if not parser.complete or not text:
+            raise ValueError("Missing or incomplete HTML filing body")
+        return text
     root = ElementTree.fromstring(xml)
     body = root.find(".//BODY")
     if body is None:
