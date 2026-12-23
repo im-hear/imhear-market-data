@@ -29,7 +29,9 @@ def _current(db, identity, version):
     return doc and not doc["deleted"] and (doc["revision"], doc["chunk_version"]) == version
 
 
-def index_one(db, embedder, identity, *, force=False, budget=None):
+def index_one(db, embedder, identity, *, force=False, budget=None, batch_size=BATCH):
+    if not 1 <= batch_size <= BATCH:
+        raise ValueError("Invalid embedding batch size")
     with db.transaction():
         doc = _lock(db, identity)
         if not doc or doc["deleted"]:
@@ -53,7 +55,7 @@ def index_one(db, embedder, identity, *, force=False, budget=None):
                 AND s.chunk_version=c.chunk_version AND s.ordinal=c.ordinal
                 AND s.model_version=%s)
                 ORDER BY c.ordinal LIMIT %s""",
-                (identity, *version, VERSION, BATCH),
+                (identity, *version, VERSION, batch_size),
             ).fetchall()
         if not batch:
             break
