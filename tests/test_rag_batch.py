@@ -28,7 +28,7 @@ def test_similarity_query_bound_to_symbol_and_version():
         "005930",
         VERSION,
         CHUNK_VERSION,
-        ["opendart", "wikinews"],
+        ["opendart", "wikinews", "policy"],
     )
 
 

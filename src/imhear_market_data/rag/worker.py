@@ -18,7 +18,9 @@ from .store import TOPIC
 class Event(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", hide_input_in_errors=True)
     schemaVersion: int = Field(ge=1, le=1)
-    documentId: str = Field(pattern=r"^(dart:[0-9]{14}|wikinews:[a-z0-9-]{1,100})$")
+    documentId: str = Field(
+        pattern=r"^(dart:[0-9]{14}|policy:[0-9]{9}:[0-9]{6}|wikinews:[a-z0-9-]{1,100})$"
+    )
     version: int = Field(gt=0)
     chunkVersion: int = Field(gt=0)
 

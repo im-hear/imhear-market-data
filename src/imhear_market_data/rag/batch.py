@@ -52,7 +52,7 @@ def nearest(db, model, symbol, query, source=None):
                 symbol,
                 VERSION,
                 CHUNK_VERSION,
-                [source] if source else ["opendart", "wikinews"],
+                [source] if source else ["opendart", "wikinews", "policy"],
             ),
         ).fetchone()
 
@@ -63,7 +63,7 @@ def main():
     parser.add_argument("--dart-limit", type=int, default=0)
     parser.add_argument("--symbol", required=True)
     parser.add_argument("--query", required=True)
-    parser.add_argument("--verify-source", choices=["opendart", "wikinews"])
+    parser.add_argument("--verify-source", choices=["opendart", "wikinews", "policy"])
     args = parser.parse_args()
     if not 0 <= args.dart_limit <= 100 or not 1 <= len(args.query.strip()) <= 500:
         parser.error("Invalid batch limit or query")
