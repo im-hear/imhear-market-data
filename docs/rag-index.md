@@ -60,3 +60,20 @@ RAG_PG_TEST=1 RAG_LIVE=1 uv run pytest -qs tests/live_rag.py
 ~~~
 
 로컬 Docker에서 PostgreSQL 17 + pgvector, Kafka 3.9.1, Ollama BGE-M3로 Wikinews 한국어 요약 1개를 색인했다. 같은 이벤트를 다시 처리한 결과 추가 색인은 0건이다. 예열 후 한 청크를 10회 순차 재색인한 p50은 4,086.46ms, 최대는 4,977.53ms였다. 한국어 질의와의 코사인 거리는 0.2619였다. 단일 문서 검색 경로 검증이며 순위 품질이나 운영 처리량은 평가하지 않았다.
+
+## 최신 정책뉴스 (#71)
+
+저장소 루트에서 색인용 DB 계정으로 아래 명령을 주기 실행한다.
+
+```sh
+uv run python -m imhear_market_data.rag.policy --days 7 --limit 10
+```
+
+[정책뉴스 목록](https://www.korea.kr/news/policyNewsList.do)의 최근 기사 중
+본문에 공공누리 제1유형 텍스트 이용 표시가 있는 문단만 수집한다.
+네이버 검색 요약, 이미지, 캡션, 무표시 기사는 제외한다. 출처 표기에는
+대한민국 정책브리핑, 원문 링크, 이용 유형을 유지한다. 발행 시각은 기사 메타데이터를 쓴다.
+종목은 config/news-kospi-targets.json의 숫자 6자리 코드와 3자 이상 정식 명칭으로
+제한하며 여러 종목은 별도 문서로 저장한다. checked, approved, changed, failures로
+조회·허용·저장·실패 건수를 구분한다. 변경된 문서는 #70 Worker가 다시 색인한다.
+과거 기사의 이용 조건 변경은 별도 검토 후 withdraw로 회수한다.
